@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  ChevronRight,
   Heart,
   Instagram,
   Mail,
@@ -22,6 +23,7 @@ export default function StoreLayout() {
   const { siteConfig, categories, cart, wishlistIds, customer, showToast } = useStore();
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [subscribing, setSubscribing] = useState(false);
   const navigate = useNavigate();
@@ -62,17 +64,18 @@ export default function StoreLayout() {
       {/* 2. Brand Logo, Navigation, Search & Utility Icons */}
       <header className="boutique-header">
         <div className="container py-2">
-          <div className="d-flex align-items-center justify-content-between gap-3">
-            <div className="d-flex align-items-center gap-2">
+          <div className="d-flex align-items-center justify-content-between gap-2">
+            <div className="d-flex align-items-center gap-1 gap-sm-2 min-w-0">
               <button
                 type="button"
-                className="btn btn-sm d-lg-none p-1 border-0"
+                className="btn btn-sm d-lg-none p-1 border-0 flex-shrink-0"
+                style={{ color: 'var(--my-brown)' }}
                 aria-label="Toggle Menu"
-                onClick={() => setMobileMenuOpen((v) => !v)}
+                onClick={() => setMobileMenuOpen(true)}
               >
-                {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                <Menu size={22} />
               </button>
-              <Link to="/" className="text-decoration-none navbar-brand-link">
+              <Link to="/" className="text-decoration-none navbar-brand-link min-w-0">
                 <BrandLogo height={84} />
               </Link>
             </div>
@@ -103,7 +106,7 @@ export default function StoreLayout() {
             </nav>
 
             {/* Search + Icons */}
-            <div className="d-flex align-items-center gap-2">
+            <div className="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
               <form onSubmit={handleSearch} className="d-none d-md-flex align-items-center position-relative">
                 <input
                   type="search"
@@ -127,73 +130,155 @@ export default function StoreLayout() {
                 </button>
               </form>
 
+              <button
+                type="button"
+                className="icon-btn-boutique d-md-none"
+                aria-label="Search"
+                onClick={() => setMobileSearchOpen((v) => !v)}
+              >
+                <Search size={16} />
+              </button>
+
               <Link
                 to={customer ? '/account' : '/login'}
                 className="icon-btn-boutique"
                 title={customer ? `Hi, ${customer.full_name}` : 'Account / Login'}
               >
-                <User size={18} />
+                <User size={16} />
               </Link>
 
               <Link
                 to={customer ? '/account?tab=wishlist' : '/login'}
-                className="icon-btn-boutique"
+                className="icon-btn-boutique d-none d-sm-inline-flex"
                 title="Wishlist"
               >
-                <Heart size={18} />
+                <Heart size={16} />
                 {wishlistIds.length > 0 && <span className="badge-count">{wishlistIds.length}</span>}
               </Link>
 
               <Link to="/cart" className="icon-btn-boutique" title="Shopping Bag">
-                <ShoppingBag size={18} />
+                <ShoppingBag size={16} />
                 {cart.item_count > 0 && <span className="badge-count">{cart.item_count}</span>}
               </Link>
             </div>
           </div>
 
-          {/* Mobile Search & Drawer */}
-          {mobileMenuOpen && (
-            <div className="d-lg-none pt-3 pb-2 border-top mt-2">
-              <form onSubmit={handleSearch} className="d-flex gap-2 mb-3">
+          {/* Expandable Mobile Search Strip */}
+          {mobileSearchOpen && (
+            <div className="d-md-none pt-2 pb-1 anim-fade-up">
+              <form
+                onSubmit={(e) => {
+                  handleSearch(e);
+                  setMobileSearchOpen(false);
+                }}
+                className="d-flex gap-2"
+              >
                 <input
                   type="search"
-                  className="form-control form-control-sm"
+                  autoFocus
+                  className="form-control form-control-sm rounded-pill px-3"
                   placeholder="Search bangles, studs, chains, BA101..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
-                <button className="btn btn-gold btn-sm px-3" type="submit">
-                  Search
+                <button className="btn btn-gold btn-sm rounded-pill px-3" type="submit">
+                  Go
                 </button>
               </form>
-              <div className="d-flex flex-column gap-1">
-                <NavLink to="/" end className="nav-link-boutique" onClick={() => setMobileMenuOpen(false)}>
-                  Home
-                </NavLink>
-                <NavLink to="/shop" className="nav-link-boutique" onClick={() => setMobileMenuOpen(false)}>
-                  All Jewels
-                </NavLink>
-                {categories.map((cat) => (
-                  <NavLink
-                    key={cat.id}
-                    to={`/shop?category=${cat.slug}`}
-                    className="nav-link-boutique"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    {cat.name}
-                  </NavLink>
-                ))}
-                <NavLink to="/about" className="nav-link-boutique" onClick={() => setMobileMenuOpen(false)}>
-                  Our Story
-                </NavLink>
-                <NavLink to="/contact" className="nav-link-boutique" onClick={() => setMobileMenuOpen(false)}>
-                  Contact
-                </NavLink>
-              </div>
             </div>
           )}
         </div>
       </header>
+
+      {/* Animated Slide-In Mobile Drawer */}
+      {mobileMenuOpen && (
+        <>
+          <div className="mobile-drawer-backdrop d-lg-none" onClick={() => setMobileMenuOpen(false)} />
+          <aside className="mobile-drawer-panel d-lg-none p-3">
+            <div className="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+              <BrandLogo height={48} showTagline={false} />
+              <button
+                type="button"
+                className="icon-btn-boutique"
+                aria-label="Close Menu"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSearch} className="d-flex gap-2 mb-3">
+              <input
+                type="search"
+                className="form-control form-control-sm rounded-pill px-3 bg-white"
+                placeholder="Search jewels or code..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              <button className="btn btn-gold btn-sm rounded-pill px-3" type="submit">
+                Search
+              </button>
+            </form>
+
+            <div className="small text-uppercase fw-bold text-muted px-2 mb-1" style={{ fontSize: '0.7rem', letterSpacing: '0.12em' }}>
+              Collections
+            </div>
+            <div className="d-flex flex-column gap-1 mb-3">
+              <NavLink to="/" end className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>
+                <span>Home</span> <ChevronRight size={16} />
+              </NavLink>
+              <NavLink to="/shop" className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>
+                <span>All Jewellery</span> <ChevronRight size={16} />
+              </NavLink>
+              {categories.map((cat) => (
+                <NavLink
+                  key={cat.id}
+                  to={`/shop?category=${cat.slug}`}
+                  className="mobile-drawer-link"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <span>{cat.name}</span>
+                  <span className="badge bg-white text-dark border">{cat.product_count}</span>
+                </NavLink>
+              ))}
+            </div>
+
+            <div className="small text-uppercase fw-bold text-muted px-2 mb-1" style={{ fontSize: '0.7rem', letterSpacing: '0.12em' }}>
+              Your Account & Support
+            </div>
+            <div className="d-flex flex-column gap-1 mb-4">
+              <NavLink to={customer ? '/account' : '/login'} className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>
+                <span>{customer ? `My Account (${customer.full_name})` : 'Login / Register'}</span>
+                <ChevronRight size={16} />
+              </NavLink>
+              <NavLink to={customer ? '/account?tab=wishlist' : '/login'} className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>
+                <span>Saved Wishlist</span>
+                {wishlistIds.length > 0 && <span className="badge bg-dark">{wishlistIds.length}</span>}
+              </NavLink>
+              <NavLink to="/about" className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>
+                <span>Our Story</span> <ChevronRight size={16} />
+              </NavLink>
+              <NavLink to="/contact" className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>
+                <span>Contact & Support</span> <ChevronRight size={16} />
+              </NavLink>
+            </div>
+
+            <div className="mt-auto pt-3 border-top">
+              <a
+                href={buildWhatsAppUrl(
+                  settings.whatsapp_number,
+                  'Namaskaram MelliYal Boutique! I would like to enquire about your jewellery.'
+                )}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-gold w-100 d-flex align-items-center justify-content-center gap-2"
+              >
+                <MessageCircle size={17} /> Chat on WhatsApp
+              </a>
+            </div>
+          </aside>
+        </>
+      )}
 
       {/* Main Content */}
       <main className="flex-grow-1">
@@ -319,12 +404,13 @@ export default function StoreLayout() {
         )}
         target="_blank"
         rel="noreferrer"
-        className="btn btn-brown rounded-pill shadow-lg position-fixed bottom-0 end-0 m-3 d-inline-flex align-items-center gap-2 px-3 py-2 no-print"
+        className="btn btn-brown rounded-pill shadow-lg position-fixed bottom-0 end-0 m-3 d-inline-flex align-items-center gap-2 px-3 py-2 whatsapp-float-btn no-print"
         style={{ zIndex: 1050, border: '1px solid var(--my-gold)' }}
         title="Enquire or Order on WhatsApp"
       >
         <MessageCircle size={18} style={{ color: 'var(--my-gold-light)' }} />
-        <span className="small fw-semibold">WhatsApp Enquiry</span>
+        <span className="small fw-semibold d-none d-sm-inline">WhatsApp Enquiry</span>
+        <span className="small fw-semibold d-inline d-sm-none">Enquire</span>
       </a>
     </div>
   );

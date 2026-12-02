@@ -22,8 +22,9 @@ export default function BrandLogo({ variant = 'light', height = 56, showTagline 
           boxShadow: '0 3px 12px rgba(73, 53, 31, 0.16)',
         }}
       />
-      <div className="text-start lh-1">
+      <div className="text-start lh-1 min-w-0">
         <div
+          className="brand-wordmark-tamil"
           style={{
             fontSize: height < 48 ? '0.68rem' : height >= 76 ? '0.84rem' : '0.78rem',
             color: isDarkBg ? '#DFC686' : '#A68438',
@@ -34,7 +35,7 @@ export default function BrandLogo({ variant = 'light', height = 56, showTagline 
           மெல்லியல் Boutique
         </div>
         <div
-          className="font-serif-luxury fw-bold"
+          className="font-serif-luxury fw-bold brand-wordmark-title"
           style={{
             fontSize: height < 48 ? '1.15rem' : height >= 76 ? '1.62rem' : '1.42rem',
             color: isDarkBg ? '#F8F3E9' : '#49351F',
@@ -45,6 +46,7 @@ export default function BrandLogo({ variant = 'light', height = 56, showTagline 
         </div>
         {showTagline && (
           <div
+            className="brand-tagline-sub"
             style={{
               fontSize: '0.58rem',
               letterSpacing: '0.15em',

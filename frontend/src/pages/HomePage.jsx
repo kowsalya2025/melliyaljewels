@@ -13,6 +13,7 @@ import {
 import api, { formatINR, resolveMediaUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
+import heroFallbackImg from '../assets/hero-fallback.png';
 
 export default function HomePage() {
   const { siteConfig, categories, showToast } = useStore();
@@ -76,27 +77,34 @@ export default function HomePage() {
   return (
     <div>
       {/* 7. Large Hero Banner */}
-      <section className="hero-section py-4 py-lg-5">
+      <section className="hero-section py-3 py-lg-5">
         <div className="container">
-          <div className="hero-card">
-            <div className="row g-0 align-items-center">
-              <div className="col-lg-6 p-4 p-md-5">
-                <span className="section-eyebrow">{heroBanner.badge_text || 'MELLIYAL BOUTIQUE'}</span>
-                <h1 className="font-serif-luxury display-4 fw-bold mb-3" style={{ lineHeight: 1.08 }}>
+          <div className="hero-card anim-fade-up">
+            <div className="row g-0 align-items-center flex-column-reverse flex-lg-row">
+              <div className="col-lg-6 p-3 p-sm-4 p-md-5">
+                <span className="section-eyebrow anim-fade-up anim-delay-1">
+                  {heroBanner.badge_text || 'MELLIYAL BOUTIQUE'}
+                </span>
+                <h1
+                  className="font-serif-luxury fw-bold mb-2 mb-md-3 anim-fade-up anim-delay-1"
+                  style={{ fontSize: 'clamp(1.85rem, 4.5vw, 3.25rem)', lineHeight: 1.08 }}
+                >
                   {heroBanner.title}
                 </h1>
-                <p className="lead fs-6 text-muted mb-4">{heroBanner.subtitle}</p>
-                <div className="d-flex flex-wrap gap-3">
-                  <Link to={heroBanner.cta_link || '/shop'} className="btn btn-gold px-4 py-2">
+                <p className="text-muted small fs-md-6 mb-3 mb-md-4 anim-fade-up anim-delay-2">
+                  {heroBanner.subtitle}
+                </p>
+                <div className="d-flex flex-wrap gap-2 gap-sm-3 anim-fade-up anim-delay-3">
+                  <Link to={heroBanner.cta_link || '/shop'} className="btn btn-gold px-3 px-sm-4 py-2 flex-grow-1 flex-sm-grow-0 text-center">
                     {heroBanner.cta_text || 'Shop Collection'}
                   </Link>
-                  <Link to="/shop?new_arrival=1" className="btn btn-outline-brown px-4 py-2">
-                    View New Arrivals
+                  <Link to="/shop?new_arrival=1" className="btn btn-outline-brown px-3 px-sm-4 py-2 flex-grow-1 flex-sm-grow-0 text-center">
+                    New Arrivals
                   </Link>
                 </div>
-                <div className="d-flex flex-wrap gap-4 mt-4 pt-3 border-top small text-muted">
-                  <span>✓ Free Pan-India Shipping ₹{settings.free_shipping_threshold || 999}+</span>
-                  <span>✓ Cash on Delivery & UPI</span>
+                <div className="d-flex flex-wrap gap-3 mt-3 mt-md-4 pt-3 border-top small text-muted">
+                  <span>✓ Free Shipping ₹{settings.free_shipping_threshold || 999}+</span>
+                  <span>✓ WhatsApp Order & COD</span>
                 </div>
               </div>
 
@@ -104,10 +112,31 @@ export default function HomePage() {
                 <img
                   src={resolveMediaUrl(heroBanner.image_url)}
                   alt={heroBanner.title}
+                  onError={(e) => {
+                    if (e.currentTarget.src !== heroFallbackImg) {
+                      e.currentTarget.src = heroFallbackImg;
+                    }
+                  }}
                 />
               </div>
             </div>
           </div>
+
+          {/* Mobile Quick Category Pills */}
+          {categories.length > 0 && (
+            <div className="d-lg-none mt-3 anim-fade-up anim-delay-2">
+              <div className="mobile-cat-strip">
+                <Link to="/shop" className="mobile-cat-pill">
+                  All Jewels
+                </Link>
+                {categories.map((cat) => (
+                  <Link key={cat.id} to={`/shop?category=${cat.slug}`} className="mobile-cat-pill">
+                    {cat.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -120,9 +149,9 @@ export default function HomePage() {
             <div className="gold-divider" />
           </div>
 
-          <div className="row g-4">
-            {categories.map((cat) => (
-              <div key={cat.id} className="col-6 col-lg-3">
+          <div className="row g-3 g-md-4">
+            {categories.map((cat, idx) => (
+              <div key={cat.id} className={`col-6 col-lg-3 anim-fade-up anim-delay-${(idx % 3) + 1}`}>
                 <Link to={`/shop?category=${cat.slug}`} className="text-decoration-none d-block h-100">
                   <div className="category-card">
                     <div className="category-img-box">
