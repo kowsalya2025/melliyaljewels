@@ -14,6 +14,7 @@ import api, { formatINR, resolveMediaUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
 import heroFallbackImg from '../assets/hero-fallback.png';
+import promoFallbackImg from '../assets/promo-fallback.png';
 
 export default function HomePage() {
   const { siteConfig, categories, showToast } = useStore();
@@ -110,7 +111,7 @@ export default function HomePage() {
 
               <div className="col-lg-6 hero-image-wrap">
                 <img
-                  src={resolveMediaUrl(heroBanner.image_url)}
+                  src={heroBanner.image_url ? resolveMediaUrl(heroBanner.image_url) : heroFallbackImg}
                   alt={heroBanner.title}
                   onError={(e) => {
                     if (e.currentTarget.src !== heroFallbackImg) {
@@ -218,12 +219,17 @@ export default function HomePage() {
                       {promoBanner?.cta_text || 'Shop Bangles'}
                     </Link>
                   </div>
-                  <div className="col-md-6 h-100" style={{ minHeight: '240px' }}>
+                  <div className="col-md-6" style={{ minHeight: '240px', maxHeight: '320px', overflow: 'hidden' }}>
                     <img
-                      src={resolveMediaUrl(promoBanner?.image_url || '/uploads/banners/promo-bangles.png')}
-                      alt="Special Offers"
+                      src={promoBanner?.image_url ? resolveMediaUrl(promoBanner.image_url) : promoFallbackImg}
+                      alt={promoBanner?.title || 'Bridal Kemp & Pearl Bangles'}
                       className="w-100 h-100"
                       style={{ objectFit: 'cover' }}
+                      onError={(e) => {
+                        if (e.currentTarget.src !== promoFallbackImg) {
+                          e.currentTarget.src = promoFallbackImg;
+                        }
+                      }}
                     />
                   </div>
                 </div>
