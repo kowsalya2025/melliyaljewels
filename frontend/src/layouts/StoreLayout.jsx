@@ -6,6 +6,7 @@ import {
   Mail,
   MapPin,
   Menu,
+  MessageCircle,
   Phone,
   Search,
   ShoppingBag,
@@ -15,7 +16,7 @@ import {
 import BrandLogo from '../components/BrandLogo';
 import QuickViewModal from '../components/QuickViewModal';
 import { useStore } from '../context/StoreContext';
-import api from '../services/api';
+import api, { buildWhatsAppUrl } from '../services/api';
 
 export default function StoreLayout() {
   const { siteConfig, categories, cart, wishlistIds, customer, showToast } = useStore();
@@ -309,6 +310,22 @@ export default function StoreLayout() {
       </footer>
 
       <QuickViewModal />
+
+      {/* Floating WhatsApp Enquiry Button */}
+      <a
+        href={buildWhatsAppUrl(
+          settings.whatsapp_number,
+          'Namaskaram MelliYal Boutique! I would like to enquire about your jewellery collection.'
+        )}
+        target="_blank"
+        rel="noreferrer"
+        className="btn btn-brown rounded-pill shadow-lg position-fixed bottom-0 end-0 m-3 d-inline-flex align-items-center gap-2 px-3 py-2 no-print"
+        style={{ zIndex: 1050, border: '1px solid var(--my-gold)' }}
+        title="Enquire or Order on WhatsApp"
+      >
+        <MessageCircle size={18} style={{ color: 'var(--my-gold-light)' }} />
+        <span className="small fw-semibold">WhatsApp Enquiry</span>
+      </a>
     </div>
   );
 }

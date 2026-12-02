@@ -293,7 +293,7 @@ CREATE TABLE `orders` (
   `coupon_code` VARCHAR(50) NULL DEFAULT NULL,
   `shipping_amount` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   `total_amount` DECIMAL(10,2) NOT NULL,
-  `payment_method` ENUM('COD','UPI_ONLINE') NOT NULL DEFAULT 'COD',
+  `payment_method` ENUM('WHATSAPP','COD','UPI_ONLINE') NOT NULL DEFAULT 'WHATSAPP',
   `payment_status` ENUM('Pending','Paid','Failed','Refunded') NOT NULL DEFAULT 'Pending',
   `order_status` ENUM('Pending','Confirmed','Processing','Packed','Shipped','Delivered','Cancelled','Returned') NOT NULL DEFAULT 'Pending',
   `tracking_number` VARCHAR(120) NULL DEFAULT NULL,
@@ -342,7 +342,7 @@ DROP TABLE IF EXISTS `payments`;
 CREATE TABLE `payments` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `order_id` INT UNSIGNED NOT NULL,
-  `payment_method` ENUM('COD','UPI_ONLINE') NOT NULL,
+  `payment_method` ENUM('WHATSAPP','COD','UPI_ONLINE') NOT NULL,
   `transaction_id` VARCHAR(160) NULL DEFAULT NULL,
   `gateway_name` VARCHAR(80) NOT NULL DEFAULT 'MelliYal UPI Gateway',
   `amount` DECIMAL(10,2) NOT NULL,
@@ -648,4 +648,4 @@ INSERT INTO `site_settings` (`setting_key`, `setting_value`, `setting_group`) VA
 ('payment_gateway_mode', 'upi_intent_demo', 'payment'),
 ('payment_gateway_key', '', 'payment'),
 ('cod_enabled', '1', 'payment'),
-('upi_enabled', '1', 'payment');
+('upi_enabled', '0', 'payment');

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, ShoppingBag, Tag, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowRight, MessageCircle, ShoppingBag, Tag, Trash2 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import api, { formatINR, resolveMediaUrl } from '../services/api';
+import api, { buildWhatsAppUrl, formatINR, resolveMediaUrl } from '../services/api';
 
 export default function CartPage() {
-  const { cart, updateCartQty, removeCartItem, showToast } = useStore();
+  const { cart, siteConfig, updateCartQty, removeCartItem, showToast } = useStore();
   const navigate = useNavigate();
 
   const [couponInput, setCouponInput] = useState('');
@@ -224,6 +224,25 @@ export default function CartPage() {
             >
               Proceed to Checkout <ArrowRight size={17} />
             </button>
+
+            <a
+              href={buildWhatsAppUrl(
+                siteConfig?.settings?.whatsapp_number,
+                `Namaskaram MelliYal Boutique! I'd like to enquire / order these items from my bag:\n${cart.items
+                  .map(
+                    (it) =>
+                      `• ${it.name} (${it.product_code}${it.variant_label ? `, ${it.variant_label}` : ''}) x ${it.quantity} = ${formatINR(it.line_total)}`
+                  )
+                  .join('\n')}${
+                  appliedCoupon ? `\nCoupon: ${appliedCoupon.coupon.code}` : ''
+                }\nEstimated Total: ${formatINR(finalTotal)}`
+              )}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-outline-brown w-100 mt-2 py-2 d-flex align-items-center justify-content-center gap-2"
+            >
+              <MessageCircle size={17} /> Quick Order / Enquire on WhatsApp
+            </a>
           </div>
         </div>
       </div>

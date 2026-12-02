@@ -36,6 +36,18 @@ export function formatINR(amount) {
   }).format(num);
 }
 
+export function buildWhatsAppUrl(whatsappNumber, message) {
+  const digits = String(whatsappNumber || '919840077889').replace(/\D/g, '');
+  const cleanNumber = digits.length === 10 ? `91${digits}` : digits;
+  return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
+}
+
+export function formatPaymentMethodLabel(method) {
+  if (method === 'WHATSAPP') return 'WhatsApp Order';
+  if (method === 'UPI_ONLINE') return 'UPI / Online Payment';
+  return 'Cash on Delivery';
+}
+
 const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,

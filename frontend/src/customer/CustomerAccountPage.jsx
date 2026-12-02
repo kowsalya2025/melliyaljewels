@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Heart, LogOut, MapPin, Package, Plus, Trash2, User } from 'lucide-react';
-import api, { formatINR, resolveMediaUrl } from '../services/api';
+import api, { formatINR, formatPaymentMethodLabel, resolveMediaUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
 
@@ -198,7 +198,7 @@ export default function CustomerAccountPage() {
                           <td>{o.item_count}</td>
                           <td className="fw-semibold">{formatINR(o.total_amount)}</td>
                           <td>
-                            {o.payment_method === 'UPI_ONLINE' ? 'UPI' : 'COD'} •{' '}
+                            {formatPaymentMethodLabel(o.payment_method)} •{' '}
                             <span className="text-muted">{o.payment_status}</span>
                           </td>
                           <td>

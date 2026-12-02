@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Instagram, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
-import api from '../services/api';
+import api, { buildWhatsAppUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 
 export default function ContactPage() {
@@ -148,10 +148,23 @@ export default function ContactPage() {
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
                 />
               </div>
-              <div className="col-12">
+              <div className="col-12 d-flex flex-wrap gap-2">
                 <button type="submit" className="btn btn-brown px-4 d-inline-flex align-items-center gap-2" disabled={sending}>
-                  <Send size={16} /> {sending ? 'Sending...' : 'Send Message'}
+                  <Send size={16} /> {sending ? 'Sending...' : 'Submit Enquiry'}
                 </button>
+                <a
+                  href={buildWhatsAppUrl(
+                    settings.whatsapp_number,
+                    `Namaskaram MelliYal Boutique!\nName: ${form.name || '-'}\nMobile: ${form.mobile || '-'}\nSubject: ${
+                      form.subject || 'Jewellery Enquiry'
+                    }\nMessage: ${form.message || 'Hi, I would like to know more about your jewellery collection.'}`
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-gold px-4 d-inline-flex align-items-center gap-2"
+                >
+                  <MessageCircle size={16} /> Send via WhatsApp
+                </a>
               </div>
             </form>
           </div>

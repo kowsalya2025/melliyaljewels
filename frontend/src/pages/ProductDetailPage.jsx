@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   CheckCircle2,
   Heart,
+  MessageCircle,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -10,14 +11,14 @@ import {
   Truck,
   Zap,
 } from 'lucide-react';
-import api, { formatINR, resolveMediaUrl } from '../services/api';
+import api, { buildWhatsAppUrl, formatINR, resolveMediaUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addToCart, toggleWishlist, wishlistIds } = useStore();
+  const { addToCart, toggleWishlist, wishlistIds, siteConfig } = useStore();
 
   const [product, setProduct] = useState(null);
   const [activeImage, setActiveImage] = useState('');
@@ -258,7 +259,7 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Action Buttons */}
-            <div className="d-flex flex-wrap gap-2 mb-4">
+            <div className="d-flex flex-wrap gap-2 mb-2">
               <button
                 type="button"
                 className="btn btn-gold flex-grow-1 py-2 d-flex align-items-center justify-content-center gap-2"
@@ -275,7 +276,7 @@ export default function ProductDetailPage() {
                 disabled={availableStock <= 0}
                 onClick={handleBuyNow}
               >
-                <Zap size={18} /> Buy Now
+                <Zap size={18} /> Order Now
               </button>
 
               <button
@@ -287,6 +288,20 @@ export default function ProductDetailPage() {
                 <Heart size={18} fill={isWishlisted ? 'currentColor' : 'none'} />
               </button>
             </div>
+
+            <a
+              href={buildWhatsAppUrl(
+                siteConfig?.settings?.whatsapp_number,
+                `Namaskaram MelliYal Boutique! I would like to enquire / order:\n• Product: ${product.name}\n• Code: ${product.product_code}${
+                  selectedVariant ? `\n• Size: ${selectedVariant.variant_value}` : ''
+                }\n• Quantity: ${quantity}\n• Price: ${formatINR(finalPrice)}`
+              )}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-outline-brown w-100 py-2 mb-4 d-flex align-items-center justify-content-center gap-2"
+            >
+              <MessageCircle size={18} /> Order or Enquire on WhatsApp
+            </a>
 
             {/* Specifications */}
             <div className="border-top pt-3 small d-flex flex-column gap-2">

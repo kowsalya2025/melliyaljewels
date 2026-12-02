@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Eye, Printer, Search } from 'lucide-react';
-import api, { formatINR } from '../services/api';
+import api, { formatINR, formatPaymentMethodLabel } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import BrandLogo from '../components/BrandLogo';
 
@@ -165,7 +165,7 @@ export default function AdminOrders() {
                       </td>
                       <td className="fw-bold">{formatINR(o.total_amount)}</td>
                       <td>
-                        <div>{o.payment_method === 'UPI_ONLINE' ? 'UPI / Online' : 'COD'}</div>
+                        <div>{formatPaymentMethodLabel(o.payment_method)}</div>
                         <span
                           className={`badge ${
                             o.payment_status === 'Paid'
@@ -242,7 +242,7 @@ export default function AdminOrders() {
                   <div className="text-end small">
                     <div className="fw-bold fs-6">Order: {selected.order_number}</div>
                     <div>Date: {new Date(selected.created_at).toLocaleString('en-IN')}</div>
-                    <div>Payment: {selected.payment_method === 'UPI_ONLINE' ? 'UPI / Online' : 'Cash on Delivery'} ({selected.payment_status})</div>
+                    <div>Mode: {formatPaymentMethodLabel(selected.payment_method)} ({selected.payment_status})</div>
                   </div>
                 </div>
 

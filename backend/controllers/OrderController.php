@@ -30,7 +30,8 @@ final class OrderController
         $district = Validator::cleanString($data['district'] ?? '', 120);
         $state    = Validator::cleanString($data['state'] ?? '', 120);
         $pinCode  = trim((string)($data['pin_code'] ?? ''));
-        $payMethod = ($data['payment_method'] ?? 'COD') === 'UPI_ONLINE' ? 'UPI_ONLINE' : 'COD';
+        $rawMethod = strtoupper((string)($data['payment_method'] ?? 'WHATSAPP'));
+        $payMethod = in_array($rawMethod, ['WHATSAPP', 'COD', 'UPI_ONLINE'], true) ? $rawMethod : 'WHATSAPP';
         $couponCode = strtoupper(Validator::cleanString($data['coupon_code'] ?? '', 50));
         $notes      = Validator::cleanString($data['notes'] ?? '', 1000);
         $upiRef     = Validator::cleanString($data['upi_transaction_id'] ?? '', 120);
@@ -230,7 +231,9 @@ final class OrderController
                 $orderId,
                 $payMethod,
                 $upiRef !== '' ? $upiRef : null,
-                $payMethod === 'COD' ? 'Cash On Delivery' : 'MelliYal UPI Gateway',
+                $payMethod === 'WHATSAPP'
+                    ? 'WhatsApp Order & Enquiry'
+                    : ($payMethod === 'COD' ? 'Cash On Delivery' : 'MelliYal UPI Gateway'),
                 $totalAmount,
                 $paymentStatus === 'Paid' ? 'Success' : 'Pending',
                 $paymentStatus === 'Paid' ? date('Y-m-d H:i:s') : null,

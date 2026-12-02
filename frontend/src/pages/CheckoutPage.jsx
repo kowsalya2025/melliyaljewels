@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { CheckCircle2, CreditCard, Lock, ShieldCheck, Smartphone, Truck } from 'lucide-react';
-import api, { formatINR, resolveMediaUrl } from '../services/api';
+import { CheckCircle2, CreditCard, Lock, MessageCircle, ShieldCheck, Smartphone, Truck } from 'lucide-react';
+import api, { buildWhatsAppUrl, formatINR, formatPaymentMethodLabel, resolveMediaUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 
 export default function CheckoutPage() {
@@ -22,7 +22,7 @@ export default function CheckoutPage() {
     district: '',
     state: 'Tamil Nadu',
     pin_code: '',
-    payment_method: 'COD',
+    payment_method: 'WHATSAPP',
     coupon_code: initialCoupon,
     notes: '',
     save_address: true,
@@ -32,6 +32,7 @@ export default function CheckoutPage() {
   const [placing, setPlacing] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState(null);
+  const [confirmedSnapshot, setConfirmedSnapshot] = useState(null);
 
   const settings = siteConfig?.settings || {};
 
@@ -127,6 +128,7 @@ export default function CheckoutPage() {
 
     setPlacing(true);
     try {
+      const itemsSnapshot = [...itemsToOrder];
       const payload = {
         ...form,
         buy_now: buyNowItem
@@ -138,6 +140,10 @@ export default function CheckoutPage() {
           : null,
       };
       const res = await api.post('/api/orders', payload);
+      setConfirmedSnapshot({
+        items: itemsSnapshot,
+        customer: { ...form },
+      });
       setConfirmedOrder(res.data?.data);
       if (!buyNowItem) {
         await refreshCart();
@@ -153,6 +159,22 @@ export default function CheckoutPage() {
   };
 
   if (confirmedOrder) {
+    const c = confirmedSnapshot?.customer || form;
+    const itemLines = (confirmedSnapshot?.items || [])
+      .map(
+        (it) =>
+          `• ${it.name} (${it.product_code}${it.variant_label ? `, ${it.variant_label}` : ''}) x ${it.quantity} = ${formatINR(
+            Number(it.unit_price) * Number(it.quantity)
+          )}`
+      )
+      .join('\n');
+    const waOrderUrl = buildWhatsAppUrl(
+      settings.whatsapp_number,
+      `Namaskaram MelliYal Boutique! I placed Order *${confirmedOrder.order_number}*.\n\n*Items:*\n${itemLines}\n\n*Total:* ${formatINR(
+        confirmedOrder.total_amount
+      )}\n*Mode:* ${formatPaymentMethodLabel(confirmedOrder.payment_method)}\n\n*Delivery Address:*\n${c.full_name} (${c.mobile})\n${c.house_no}, ${c.street}, ${c.city}, ${c.district}, ${c.state} - ${c.pin_code}`
+    );
+
     return (
       <div className="container py-5">
         <div className="boutique-panel p-4 p-md-5 mx-auto text-center" style={{ maxWidth: '620px' }}>
@@ -165,7 +187,7 @@ export default function CheckoutPage() {
           <span className="section-eyebrow">THANK YOU FOR SHOPPING WITH MELLIYAL BOUTIQUE</span>
           <h2 className="font-serif-luxury fw-bold mb-2">Your Order is Confirmed!</h2>
           <p className="text-muted small mb-4">
-            We are carefully preparing and quality-checking your jewellery pieces for dispatch.
+            Send your order confirmation on WhatsApp so our boutique team can verify availability, share live photos, and confirm dispatch.
           </p>
 
           <div className="p-3 rounded-3 border mb-4 text-start" style={{ backgroundColor: 'var(--my-ivory)' }}>
@@ -174,12 +196,12 @@ export default function CheckoutPage() {
               <strong className="text-dark">{confirmedOrder.order_number}</strong>
             </div>
             <div className="d-flex justify-content-between py-1">
-              <span className="text-muted small">Total Paid / Payable</span>
+              <span className="text-muted small">Total Amount</span>
               <strong>{formatINR(confirmedOrder.total_amount)}</strong>
             </div>
             <div className="d-flex justify-content-between py-1">
-              <span className="text-muted small">Payment Mode</span>
-              <span>{confirmedOrder.payment_method === 'UPI_ONLINE' ? 'UPI / Online Payment' : 'Cash on Delivery'}</span>
+              <span className="text-muted small">Order Mode</span>
+              <span>{formatPaymentMethodLabel(confirmedOrder.payment_method)}</span>
             </div>
             <div className="d-flex justify-content-between py-1">
               <span className="text-muted small">Status</span>
@@ -188,12 +210,20 @@ export default function CheckoutPage() {
           </div>
 
           <div className="d-flex flex-wrap justify-content-center gap-2">
+            <a
+              href={waOrderUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-gold px-4 d-inline-flex align-items-center gap-2"
+            >
+              <MessageCircle size={18} /> Send Order on WhatsApp
+            </a>
             {customer && (
               <Link to="/account" className="btn btn-brown px-4">
                 Track My Order
               </Link>
             )}
-            <Link to="/shop" className="btn btn-gold px-4">
+            <Link to="/shop" className="btn btn-outline-brown px-4">
               Continue Shopping
             </Link>
           </div>
@@ -371,10 +401,32 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {/* Payment Options */}
+            {/* Order & Payment Options */}
             <div className="boutique-panel p-4">
-              <h4 className="font-serif-luxury fw-bold mb-3">Payment Method</h4>
+              <h4 className="font-serif-luxury fw-bold mb-3">Order Confirmation Method</h4>
               <div className="d-flex flex-column gap-3">
+                <label
+                  className={`p-3 rounded-3 border d-flex align-items-start gap-3 cursor-pointer ${
+                    form.payment_method === 'WHATSAPP' ? 'border-warning bg-light' : ''
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="payment_method"
+                    className="form-check-input mt-1"
+                    checked={form.payment_method === 'WHATSAPP'}
+                    onChange={() => setForm({ ...form, payment_method: 'WHATSAPP' })}
+                  />
+                  <div>
+                    <div className="fw-bold d-flex align-items-center gap-2">
+                      <MessageCircle size={17} /> Order via WhatsApp (Recommended)
+                    </div>
+                    <div className="small text-muted">
+                      Your order is saved with a unique Order ID, and you can confirm directly with our boutique on WhatsApp (GPay / PhonePe / Cash).
+                    </div>
+                  </div>
+                </label>
+
                 {settings.cod_enabled !== '0' && (
                   <label
                     className={`p-3 rounded-3 border d-flex align-items-start gap-3 cursor-pointer ${
@@ -399,7 +451,7 @@ export default function CheckoutPage() {
                   </label>
                 )}
 
-                {settings.upi_enabled !== '0' && (
+                {settings.upi_enabled === '1' && (
                   <label
                     className={`p-3 rounded-3 border d-flex align-items-start gap-3 cursor-pointer ${
                       form.payment_method === 'UPI_ONLINE' ? 'border-warning bg-light' : ''
