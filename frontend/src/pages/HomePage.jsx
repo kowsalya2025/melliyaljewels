@@ -1,0 +1,454 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Award,
+  CheckCircle2,
+  Instagram,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Tag,
+  Truck,
+} from 'lucide-react';
+import api, { formatINR, resolveMediaUrl } from '../services/api';
+import { useStore } from '../context/StoreContext';
+import ProductCard from '../components/ProductCard';
+
+export default function HomePage() {
+  const { siteConfig, categories, showToast } = useStore();
+  const [newArrivals, setNewArrivals] = useState([]);
+  const [bestSellers, setBestSellers] = useState([]);
+  const [trending, setTrending] = useState([]);
+  const [featured, setFeatured] = useState([]);
+  const [offers, setOffers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    async function loadHomeData() {
+      setLoading(true);
+      try {
+        const [newRes, bestRes, trendRes, featRes, offRes] = await Promise.all([
+          api.get('/api/products?new_arrival=1&limit=4'),
+          api.get('/api/products?best_seller=1&limit=4'),
+          api.get('/api/products?trending=1&limit=4'),
+          api.get('/api/products?featured=1&limit=4'),
+          api.get('/api/offers'),
+        ]);
+        if (!active) return;
+        setNewArrivals(newRes.data?.data || []);
+        setBestSellers(bestRes.data?.data || []);
+        setTrending(trendRes.data?.data || []);
+        setFeatured(featRes.data?.data || []);
+        setOffers(offRes.data?.data || []);
+      } catch {
+        // graceful empty
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadHomeData();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const heroBanner = siteConfig?.banners?.find((b) => b.placement === 'hero') || {
+    badge_text: 'NEW FESTIVE EDIT 2026',
+    title: 'Timeless Grace in Every Detail',
+    subtitle:
+      'Discover curated South Indian imitation bangles, temple studs, heirloom chains, and handcrafted hair adornments.',
+    cta_text: 'Explore Collection',
+    cta_link: '/shop',
+    image_url: '/uploads/banners/hero-main.png',
+  };
+
+  const promoBanner = siteConfig?.banners?.find((b) => b.placement === 'promo');
+  const collectionBanner = siteConfig?.banners?.find((b) => b.placement === 'collection');
+  const testimonials = siteConfig?.testimonials || [];
+  const settings = siteConfig?.settings || {};
+
+  const copyCoupon = (code) => {
+    navigator.clipboard?.writeText(code);
+    showToast(`Coupon code ${code} copied!`);
+  };
+
+  return (
+    <div>
+      {/* 7. Large Hero Banner */}
+      <section className="hero-section py-4 py-lg-5">
+        <div className="container">
+          <div className="hero-card">
+            <div className="row g-0 align-items-center">
+              <div className="col-lg-6 p-4 p-md-5">
+                <span className="section-eyebrow">{heroBanner.badge_text || 'MELLIYAL BOUTIQUE'}</span>
+                <h1 className="font-serif-luxury display-4 fw-bold mb-3" style={{ lineHeight: 1.08 }}>
+                  {heroBanner.title}
+                </h1>
+                <p className="lead fs-6 text-muted mb-4">{heroBanner.subtitle}</p>
+                <div className="d-flex flex-wrap gap-3">
+                  <Link to={heroBanner.cta_link || '/shop'} className="btn btn-gold px-4 py-2">
+                    {heroBanner.cta_text || 'Shop Collection'}
+                  </Link>
+                  <Link to="/shop?new_arrival=1" className="btn btn-outline-brown px-4 py-2">
+                    View New Arrivals
+                  </Link>
+                </div>
+                <div className="d-flex flex-wrap gap-4 mt-4 pt-3 border-top small text-muted">
+                  <span>✓ Free Pan-India Shipping ₹{settings.free_shipping_threshold || 999}+</span>
+                  <span>✓ Cash on Delivery & UPI</span>
+                </div>
+              </div>
+
+              <div className="col-lg-6 hero-image-wrap">
+                <img
+                  src={resolveMediaUrl(heroBanner.image_url)}
+                  alt={heroBanner.title}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Shop by Category */}
+      <section className="py-5">
+        <div className="container">
+          <div className="text-center mb-4">
+            <span className="section-eyebrow">CURATED DEPARTMENTS</span>
+            <h2 className="section-title">Shop by Category</h2>
+            <div className="gold-divider" />
+          </div>
+
+          <div className="row g-4">
+            {categories.map((cat) => (
+              <div key={cat.id} className="col-6 col-lg-3">
+                <Link to={`/shop?category=${cat.slug}`} className="text-decoration-none d-block h-100">
+                  <div className="category-card">
+                    <div className="category-img-box">
+                      <img src={resolveMediaUrl(cat.image_url)} alt={cat.name} loading="lazy" />
+                    </div>
+                    <div className="p-3 text-center">
+                      <h5 className="font-serif-luxury fw-bold mb-1">{cat.name}</h5>
+                      <div className="small text-muted mb-2">{cat.product_count} Pieces Available</div>
+                      <span className="small fw-semibold" style={{ color: 'var(--my-gold-dark)' }}>
+                        View Products →
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. New Arrivals */}
+      <section className="py-5 bg-white border-top border-bottom">
+        <div className="container">
+          <div className="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+            <div>
+              <span className="section-eyebrow">FRESH FROM THE ATELIER</span>
+              <h2 className="section-title mb-0">New Arrivals</h2>
+            </div>
+            <Link to="/shop?new_arrival=1" className="btn btn-outline-brown btn-sm px-3">
+              View All New Arrivals
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className="text-center py-5 text-muted">Loading boutique pieces...</div>
+          ) : (
+            <div className="row g-4">
+              {newArrivals.map((p) => (
+                <div key={p.id} className="col-6 col-md-4 col-lg-3">
+                  <ProductCard product={p} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 12. Special Offers & Promo Banner */}
+      <section className="py-5">
+        <div className="container">
+          <div className="row g-4 align-items-stretch">
+            <div className="col-lg-7">
+              <div className="boutique-panel overflow-hidden h-100">
+                <div className="row g-0 h-100 align-items-center">
+                  <div className="col-md-6 p-4">
+                    <span className="section-eyebrow">{promoBanner?.badge_text || 'SPECIAL EDIT'}</span>
+                    <h3 className="font-serif-luxury fw-bold mb-2">
+                      {promoBanner?.title || 'Bridal Kemp & Pearl Bangles'}
+                    </h3>
+                    <p className="small text-muted mb-3">
+                      {promoBanner?.subtitle || 'Available in bespoke sizes 2.2, 2.4, 2.6, and 2.8.'}
+                    </p>
+                    <Link to={promoBanner?.cta_link || '/shop?category=bangles'} className="btn btn-gold btn-sm px-3">
+                      {promoBanner?.cta_text || 'Shop Bangles'}
+                    </Link>
+                  </div>
+                  <div className="col-md-6 h-100" style={{ minHeight: '240px' }}>
+                    <img
+                      src={resolveMediaUrl(promoBanner?.image_url || '/uploads/banners/promo-bangles.png')}
+                      alt="Special Offers"
+                      className="w-100 h-100"
+                      style={{ objectFit: 'cover' }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="col-lg-5">
+              <div className="boutique-panel p-4 h-100 d-flex flex-column justify-content-center" style={{ backgroundColor: 'var(--my-beige-soft)' }}>
+                <div className="d-flex align-items-center gap-2 mb-2">
+                  <Tag size={18} style={{ color: 'var(--my-gold-dark)' }} />
+                  <span className="section-eyebrow mb-0">SPECIAL BOUTIQUE OFFERS</span>
+                </div>
+                <h4 className="font-serif-luxury fw-bold mb-3">Exclusive Savings For You</h4>
+                {offers.length === 0 ? (
+                  <p className="small text-muted mb-0">Seasonal offers are updated directly by our boutique team.</p>
+                ) : (
+                  <div className="d-flex flex-column gap-2">
+                    {offers.slice(0, 3).map((offer) => (
+                      <div
+                        key={offer.id}
+                        className="bg-white p-3 rounded-3 border d-flex justify-content-between align-items-center gap-2"
+                      >
+                        <div>
+                          <div className="fw-bold small">{offer.title}</div>
+                          <div className="text-muted" style={{ fontSize: '0.78rem' }}>
+                            {offer.description || `Min purchase ${formatINR(offer.min_purchase_amount)}`}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => copyCoupon(offer.code)}
+                          className="btn btn-outline-gold btn-sm fw-bold"
+                          title="Click to copy code"
+                        >
+                          {offer.code}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 10. Best Sellers */}
+      <section className="py-5 bg-white border-top border-bottom">
+        <div className="container">
+          <div className="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+            <div>
+              <span className="section-eyebrow">MOST LOVED BY CUSTOMERS</span>
+              <h2 className="section-title mb-0">Best Sellers</h2>
+            </div>
+            <Link to="/shop?best_seller=1" className="btn btn-outline-brown btn-sm px-3">
+              Shop Best Sellers
+            </Link>
+          </div>
+          <div className="row g-4">
+            {bestSellers.map((p) => (
+              <div key={p.id} className="col-6 col-md-4 col-lg-3">
+                <ProductCard product={p} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 11. Trending Jewellery */}
+      <section className="py-5">
+        <div className="container">
+          <div className="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+            <div>
+              <span className="section-eyebrow">IN THE SPOTLIGHT</span>
+              <h2 className="section-title mb-0">Trending Jewellery</h2>
+            </div>
+            <Link to="/shop?trending=1" className="btn btn-outline-brown btn-sm px-3">
+              Explore Trending
+            </Link>
+          </div>
+          <div className="row g-4">
+            {trending.map((p) => (
+              <div key={p.id} className="col-6 col-md-4 col-lg-3">
+                <ProductCard product={p} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 13. Featured Collections */}
+      <section className="py-5 bg-white border-top border-bottom">
+        <div className="container">
+          {collectionBanner && (
+            <div className="boutique-panel overflow-hidden mb-5">
+              <div className="row g-0 align-items-center">
+                <div className="col-md-5" style={{ maxHeight: '280px', overflow: 'hidden' }}>
+                  <img
+                    src={resolveMediaUrl(collectionBanner.image_url)}
+                    alt={collectionBanner.title}
+                    className="w-100 h-100"
+                    style={{ objectFit: 'cover' }}
+                  />
+                </div>
+                <div className="col-md-7 p-4 p-md-5">
+                  <span className="section-eyebrow">{collectionBanner.badge_text || 'FEATURED COLLECTION'}</span>
+                  <h3 className="font-serif-luxury fw-bold mb-2">{collectionBanner.title}</h3>
+                  <p className="text-muted small mb-3">{collectionBanner.subtitle}</p>
+                  <Link to={collectionBanner.cta_link || '/shop?featured=1'} className="btn btn-brown btn-sm px-4">
+                    {collectionBanner.cta_text || 'Discover Featured'}
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="text-center mb-4">
+            <span className="section-eyebrow">HANDPICKED SIGNATURES</span>
+            <h2 className="section-title">Featured Collections</h2>
+            <div className="gold-divider" />
+          </div>
+          <div className="row g-4">
+            {featured.map((p) => (
+              <div key={p.id} className="col-6 col-md-4 col-lg-3">
+                <ProductCard product={p} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 14. Why Shop With Us */}
+      <section className="py-5">
+        <div className="container">
+          <div className="text-center mb-4">
+            <span className="section-eyebrow">THE MELLIYAL PROMISE</span>
+            <h2 className="section-title">Why Shop With Us</h2>
+            <div className="gold-divider" />
+          </div>
+          <div className="row g-4">
+            {[
+              {
+                icon: <Sparkles size={26} />,
+                title: '22K-Inspired Craftsmanship',
+                desc: 'Authentic South Indian antique matte, Kemp, and champagne gold finishes.',
+              },
+              {
+                icon: <ShieldCheck size={26} />,
+                title: 'Skin-Friendly Alloys',
+                desc: 'Nickel-free, lightweight jewellery crafted for all-day comfort.',
+              },
+              {
+                icon: <Truck size={26} />,
+                title: 'Safe Pan-India Delivery',
+                desc: 'Velvet-cushioned tamper-proof packaging dispatched across India.',
+              },
+              {
+                icon: <Award size={26} />,
+                title: 'Owner-Curated Quality',
+                desc: 'Every single jewel is hand-inspected and tagged with a unique boutique code.',
+              },
+            ].map((item, idx) => (
+              <div key={idx} className="col-sm-6 col-lg-3">
+                <div className="boutique-panel p-4 text-center h-100">
+                  <div
+                    className="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                    style={{
+                      width: '56px',
+                      height: '56px',
+                      backgroundColor: 'var(--my-beige-soft)',
+                      color: 'var(--my-gold-dark)',
+                    }}
+                  >
+                    {item.icon}
+                  </div>
+                  <h5 className="font-serif-luxury fw-bold mb-2">{item.title}</h5>
+                  <p className="small text-muted mb-0">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 15. Customer Testimonials */}
+      <section className="py-5 bg-white border-top border-bottom">
+        <div className="container">
+          <div className="text-center mb-4">
+            <span className="section-eyebrow">CHERISHED WORDS</span>
+            <h2 className="section-title">Customer Testimonials</h2>
+            <div className="gold-divider" />
+          </div>
+          <div className="row g-4">
+            {testimonials.map((rev) => (
+              <div key={rev.id} className="col-md-6 col-lg-3">
+                <div className="boutique-panel p-4 h-100 d-flex flex-column justify-content-between" style={{ backgroundColor: 'var(--my-ivory)' }}>
+                  <div>
+                    <div className="d-flex gap-1 mb-2" style={{ color: 'var(--my-gold)' }}>
+                      {Array.from({ length: Number(rev.rating || 5) }).map((_, i) => (
+                        <Star key={i} size={14} fill="currentColor" />
+                      ))}
+                    </div>
+                    <p className="small fst-italic mb-3">“{rev.comment}”</p>
+                  </div>
+                  <div className="d-flex align-items-center gap-2 pt-2 border-top">
+                    <CheckCircle2 size={15} className="text-success" />
+                    <div>
+                      <div className="small fw-bold">{rev.customer_name}</div>
+                      <div className="text-muted" style={{ fontSize: '0.73rem' }}>
+                        {rev.location}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 16. Instagram / Social Showcase */}
+      <section className="py-5">
+        <div className="container text-center">
+          <span className="section-eyebrow">COMMUNITY & STYLING</span>
+          <h2 className="section-title">Style With Us on Instagram</h2>
+          <p className="small text-muted mb-4">
+            Tag <strong>{settings.instagram_handle || '@melliyalboutique'}</strong> to be featured in our bridal and festive diaries.
+          </p>
+          <div className="row g-3 mb-4">
+            {bestSellers.slice(0, 4).map((item) => (
+              <div key={item.id} className="col-6 col-md-3">
+                <Link to={`/product/${item.slug || item.id}`} className="d-block overflow-hidden rounded-3 border bg-white" style={{ aspectRatio: '1/1' }}>
+                  <img
+                    src={resolveMediaUrl(item.primary_image)}
+                    alt={item.name}
+                    className="w-100 h-100"
+                    style={{ objectFit: 'cover' }}
+                  />
+                </Link>
+              </div>
+            ))}
+          </div>
+          {settings.instagram_url && (
+            <a
+              href={settings.instagram_url}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-outline-brown d-inline-flex align-items-center gap-2 px-4"
+            >
+              <Instagram size={17} /> Follow {settings.instagram_handle || '@melliyalboutique'}
+            </a>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
