@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   ChevronRight,
   Heart,
@@ -26,7 +26,15 @@ export default function StoreLayout() {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [subscribing, setSubscribing] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const settings = siteConfig?.settings || {};
 
@@ -62,7 +70,7 @@ export default function StoreLayout() {
       )}
 
       {/* 2. Brand Logo, Navigation, Search & Utility Icons */}
-      <header className="boutique-header">
+      <header className={`boutique-header ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="container py-2">
           <div className="d-flex align-items-center justify-content-between gap-2">
             <div className="d-flex align-items-center gap-1 gap-sm-2 min-w-0">
@@ -282,7 +290,9 @@ export default function StoreLayout() {
 
       {/* Main Content */}
       <main className="flex-grow-1">
-        <Outlet />
+        <div key={location.pathname} className="page-transition-wrap">
+          <Outlet />
+        </div>
       </main>
 
       {/* Newsletter Band */}

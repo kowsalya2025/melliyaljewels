@@ -13,6 +13,7 @@ import {
 import api, { formatINR, resolveMediaUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
+import Reveal from '../components/Reveal';
 import heroFallbackImg from '../assets/hero-fallback.png';
 import promoFallbackImg from '../assets/promo-fallback.png';
 
@@ -144,29 +145,31 @@ export default function HomePage() {
       {/* 8. Shop by Category */}
       <section className="py-5">
         <div className="container">
-          <div className="text-center mb-4">
+          <Reveal className="text-center mb-4">
             <span className="section-eyebrow">CURATED DEPARTMENTS</span>
             <h2 className="section-title">Shop by Category</h2>
             <div className="gold-divider" />
-          </div>
+          </Reveal>
 
           <div className="row g-3 g-md-4">
             {categories.map((cat, idx) => (
-              <div key={cat.id} className={`col-6 col-lg-3 anim-fade-up anim-delay-${(idx % 3) + 1}`}>
-                <Link to={`/shop?category=${cat.slug}`} className="text-decoration-none d-block h-100">
-                  <div className="category-card">
-                    <div className="category-img-box">
-                      <img src={resolveMediaUrl(cat.image_url)} alt={cat.name} loading="lazy" />
+              <div key={cat.id} className="col-6 col-lg-3">
+                <Reveal delay={idx * 80} className="h-100">
+                  <Link to={`/shop?category=${cat.slug}`} className="text-decoration-none d-block h-100">
+                    <div className="category-card">
+                      <div className="category-img-box">
+                        <img src={resolveMediaUrl(cat.image_url)} alt={cat.name} loading="lazy" />
+                      </div>
+                      <div className="p-3 text-center">
+                        <h5 className="font-serif-luxury fw-bold mb-1">{cat.name}</h5>
+                        <div className="small text-muted mb-2">{cat.product_count} Pieces Available</div>
+                        <span className="small fw-semibold" style={{ color: 'var(--my-gold-dark)' }}>
+                          View Products →
+                        </span>
+                      </div>
                     </div>
-                    <div className="p-3 text-center">
-                      <h5 className="font-serif-luxury fw-bold mb-1">{cat.name}</h5>
-                      <div className="small text-muted mb-2">{cat.product_count} Pieces Available</div>
-                      <span className="small fw-semibold" style={{ color: 'var(--my-gold-dark)' }}>
-                        View Products →
-                      </span>
-                    </div>
-                  </div>
-                </Link>
+                  </Link>
+                </Reveal>
               </div>
             ))}
           </div>
@@ -176,7 +179,7 @@ export default function HomePage() {
       {/* 9. New Arrivals */}
       <section className="py-5 bg-white border-top border-bottom">
         <div className="container">
-          <div className="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+          <Reveal className="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
             <div>
               <span className="section-eyebrow">FRESH FROM THE ATELIER</span>
               <h2 className="section-title mb-0">New Arrivals</h2>
@@ -184,15 +187,17 @@ export default function HomePage() {
             <Link to="/shop?new_arrival=1" className="btn btn-outline-brown btn-sm px-3">
               View All New Arrivals
             </Link>
-          </div>
+          </Reveal>
 
           {loading ? (
             <div className="text-center py-5 text-muted">Loading boutique pieces...</div>
           ) : (
-            <div className="row g-4">
-              {newArrivals.map((p) => (
+            <div className="row g-3 g-md-4">
+              {newArrivals.map((p, idx) => (
                 <div key={p.id} className="col-6 col-md-4 col-lg-3">
-                  <ProductCard product={p} />
+                  <Reveal delay={idx * 75} className="h-100">
+                    <ProductCard product={p} />
+                  </Reveal>
                 </div>
               ))}
             </div>
@@ -205,39 +210,42 @@ export default function HomePage() {
         <div className="container">
           <div className="row g-4 align-items-stretch">
             <div className="col-lg-7">
-              <div className="boutique-panel overflow-hidden h-100">
-                <div className="row g-0 h-100 align-items-center">
-                  <div className="col-md-6 p-4">
-                    <span className="section-eyebrow">{promoBanner?.badge_text || 'SPECIAL EDIT'}</span>
-                    <h3 className="font-serif-luxury fw-bold mb-2">
-                      {promoBanner?.title || 'Bridal Kemp & Pearl Bangles'}
-                    </h3>
-                    <p className="small text-muted mb-3">
-                      {promoBanner?.subtitle || 'Available in bespoke sizes 2.2, 2.4, 2.6, and 2.8.'}
-                    </p>
-                    <Link to={promoBanner?.cta_link || '/shop?category=bangles'} className="btn btn-gold btn-sm px-3">
-                      {promoBanner?.cta_text || 'Shop Bangles'}
-                    </Link>
-                  </div>
-                  <div className="col-md-6" style={{ minHeight: '240px', maxHeight: '320px', overflow: 'hidden' }}>
-                    <img
-                      src={promoBanner?.image_url ? resolveMediaUrl(promoBanner.image_url) : promoFallbackImg}
-                      alt={promoBanner?.title || 'Bridal Kemp & Pearl Bangles'}
-                      className="w-100 h-100"
-                      style={{ objectFit: 'cover' }}
-                      onError={(e) => {
-                        if (e.currentTarget.src !== promoFallbackImg) {
-                          e.currentTarget.src = promoFallbackImg;
-                        }
-                      }}
-                    />
+              <Reveal direction="left" className="h-100">
+                <div className="boutique-panel overflow-hidden h-100">
+                  <div className="row g-0 h-100 align-items-center">
+                    <div className="col-md-6 p-4">
+                      <span className="section-eyebrow">{promoBanner?.badge_text || 'SPECIAL EDIT'}</span>
+                      <h3 className="font-serif-luxury fw-bold mb-2">
+                        {promoBanner?.title || 'Bridal Kemp & Pearl Bangles'}
+                      </h3>
+                      <p className="small text-muted mb-3">
+                        {promoBanner?.subtitle || 'Available in bespoke sizes 2.2, 2.4, 2.6, and 2.8.'}
+                      </p>
+                      <Link to={promoBanner?.cta_link || '/shop?category=bangles'} className="btn btn-gold btn-sm px-3">
+                        {promoBanner?.cta_text || 'Shop Bangles'}
+                      </Link>
+                    </div>
+                    <div className="col-md-6" style={{ minHeight: '240px', maxHeight: '320px', overflow: 'hidden' }}>
+                      <img
+                        src={promoBanner?.image_url ? resolveMediaUrl(promoBanner.image_url) : promoFallbackImg}
+                        alt={promoBanner?.title || 'Bridal Kemp & Pearl Bangles'}
+                        className="w-100 h-100"
+                        style={{ objectFit: 'cover' }}
+                        onError={(e) => {
+                          if (e.currentTarget.src !== promoFallbackImg) {
+                            e.currentTarget.src = promoFallbackImg;
+                          }
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
+              </Reveal>
             </div>
 
             <div className="col-lg-5">
-              <div className="boutique-panel p-4 h-100 d-flex flex-column justify-content-center" style={{ backgroundColor: 'var(--my-beige-soft)' }}>
+              <Reveal direction="right" delay={100} className="h-100">
+                <div className="boutique-panel p-4 h-100 d-flex flex-column justify-content-center" style={{ backgroundColor: 'var(--my-beige-soft)' }}>
                 <div className="d-flex align-items-center gap-2 mb-2">
                   <Tag size={18} style={{ color: 'var(--my-gold-dark)' }} />
                   <span className="section-eyebrow mb-0">SPECIAL BOUTIQUE OFFERS</span>
@@ -271,6 +279,7 @@ export default function HomePage() {
                   </div>
                 )}
               </div>
+              </Reveal>
             </div>
           </div>
         </div>
@@ -279,7 +288,7 @@ export default function HomePage() {
       {/* 10. Best Sellers */}
       <section className="py-5 bg-white border-top border-bottom">
         <div className="container">
-          <div className="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+          <Reveal className="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
             <div>
               <span className="section-eyebrow">MOST LOVED BY CUSTOMERS</span>
               <h2 className="section-title mb-0">Best Sellers</h2>
@@ -287,11 +296,13 @@ export default function HomePage() {
             <Link to="/shop?best_seller=1" className="btn btn-outline-brown btn-sm px-3">
               Shop Best Sellers
             </Link>
-          </div>
-          <div className="row g-4">
-            {bestSellers.map((p) => (
+          </Reveal>
+          <div className="row g-3 g-md-4">
+            {bestSellers.map((p, idx) => (
               <div key={p.id} className="col-6 col-md-4 col-lg-3">
-                <ProductCard product={p} />
+                <Reveal delay={idx * 75} className="h-100">
+                  <ProductCard product={p} />
+                </Reveal>
               </div>
             ))}
           </div>
@@ -301,7 +312,7 @@ export default function HomePage() {
       {/* 11. Trending Jewellery */}
       <section className="py-5">
         <div className="container">
-          <div className="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+          <Reveal className="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
             <div>
               <span className="section-eyebrow">IN THE SPOTLIGHT</span>
               <h2 className="section-title mb-0">Trending Jewellery</h2>
@@ -309,11 +320,13 @@ export default function HomePage() {
             <Link to="/shop?trending=1" className="btn btn-outline-brown btn-sm px-3">
               Explore Trending
             </Link>
-          </div>
-          <div className="row g-4">
-            {trending.map((p) => (
+          </Reveal>
+          <div className="row g-3 g-md-4">
+            {trending.map((p, idx) => (
               <div key={p.id} className="col-6 col-md-4 col-lg-3">
-                <ProductCard product={p} />
+                <Reveal delay={idx * 75} className="h-100">
+                  <ProductCard product={p} />
+                </Reveal>
               </div>
             ))}
           </div>
@@ -324,37 +337,41 @@ export default function HomePage() {
       <section className="py-5 bg-white border-top border-bottom">
         <div className="container">
           {collectionBanner && (
-            <div className="boutique-panel overflow-hidden mb-5">
-              <div className="row g-0 align-items-center">
-                <div className="col-md-5" style={{ maxHeight: '280px', overflow: 'hidden' }}>
-                  <img
-                    src={resolveMediaUrl(collectionBanner.image_url)}
-                    alt={collectionBanner.title}
-                    className="w-100 h-100"
-                    style={{ objectFit: 'cover' }}
-                  />
-                </div>
-                <div className="col-md-7 p-4 p-md-5">
-                  <span className="section-eyebrow">{collectionBanner.badge_text || 'FEATURED COLLECTION'}</span>
-                  <h3 className="font-serif-luxury fw-bold mb-2">{collectionBanner.title}</h3>
-                  <p className="text-muted small mb-3">{collectionBanner.subtitle}</p>
-                  <Link to={collectionBanner.cta_link || '/shop?featured=1'} className="btn btn-brown btn-sm px-4">
-                    {collectionBanner.cta_text || 'Discover Featured'}
-                  </Link>
+            <Reveal direction="scale" className="mb-5">
+              <div className="boutique-panel overflow-hidden">
+                <div className="row g-0 align-items-center">
+                  <div className="col-md-5" style={{ maxHeight: '280px', overflow: 'hidden' }}>
+                    <img
+                      src={resolveMediaUrl(collectionBanner.image_url)}
+                      alt={collectionBanner.title}
+                      className="w-100 h-100"
+                      style={{ objectFit: 'cover' }}
+                    />
+                  </div>
+                  <div className="col-md-7 p-4 p-md-5">
+                    <span className="section-eyebrow">{collectionBanner.badge_text || 'FEATURED COLLECTION'}</span>
+                    <h3 className="font-serif-luxury fw-bold mb-2">{collectionBanner.title}</h3>
+                    <p className="text-muted small mb-3">{collectionBanner.subtitle}</p>
+                    <Link to={collectionBanner.cta_link || '/shop?featured=1'} className="btn btn-brown btn-sm px-4">
+                      {collectionBanner.cta_text || 'Discover Featured'}
+                    </Link>
+                  </div>
                 </div>
               </div>
-            </div>
+            </Reveal>
           )}
 
-          <div className="text-center mb-4">
+          <Reveal className="text-center mb-4">
             <span className="section-eyebrow">HANDPICKED SIGNATURES</span>
             <h2 className="section-title">Featured Collections</h2>
             <div className="gold-divider" />
-          </div>
-          <div className="row g-4">
-            {featured.map((p) => (
+          </Reveal>
+          <div className="row g-3 g-md-4">
+            {featured.map((p, idx) => (
               <div key={p.id} className="col-6 col-md-4 col-lg-3">
-                <ProductCard product={p} />
+                <Reveal delay={idx * 75} className="h-100">
+                  <ProductCard product={p} />
+                </Reveal>
               </div>
             ))}
           </div>
@@ -364,12 +381,12 @@ export default function HomePage() {
       {/* 14. Why Shop With Us */}
       <section className="py-5">
         <div className="container">
-          <div className="text-center mb-4">
+          <Reveal className="text-center mb-4">
             <span className="section-eyebrow">THE MELLIYAL PROMISE</span>
             <h2 className="section-title">Why Shop With Us</h2>
             <div className="gold-divider" />
-          </div>
-          <div className="row g-4">
+          </Reveal>
+          <div className="row g-3 g-md-4">
             {[
               {
                 icon: <Sparkles size={26} />,
@@ -392,22 +409,24 @@ export default function HomePage() {
                 desc: 'Every single jewel is hand-inspected and tagged with a unique boutique code.',
               },
             ].map((item, idx) => (
-              <div key={idx} className="col-sm-6 col-lg-3">
-                <div className="boutique-panel p-4 text-center h-100">
-                  <div
-                    className="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
-                    style={{
-                      width: '56px',
-                      height: '56px',
-                      backgroundColor: 'var(--my-beige-soft)',
-                      color: 'var(--my-gold-dark)',
-                    }}
-                  >
-                    {item.icon}
+              <div key={idx} className="col-6 col-lg-3">
+                <Reveal delay={idx * 90} className="h-100">
+                  <div className="boutique-panel p-3 p-md-4 text-center h-100">
+                    <div
+                      className="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 why-icon-ring"
+                      style={{
+                        width: '56px',
+                        height: '56px',
+                        backgroundColor: 'var(--my-beige-soft)',
+                        color: 'var(--my-gold-dark)',
+                      }}
+                    >
+                      {item.icon}
+                    </div>
+                    <h5 className="font-serif-luxury fw-bold mb-2">{item.title}</h5>
+                    <p className="small text-muted mb-0">{item.desc}</p>
                   </div>
-                  <h5 className="font-serif-luxury fw-bold mb-2">{item.title}</h5>
-                  <p className="small text-muted mb-0">{item.desc}</p>
-                </div>
+                </Reveal>
               </div>
             ))}
           </div>
@@ -417,33 +436,35 @@ export default function HomePage() {
       {/* 15. Customer Testimonials */}
       <section className="py-5 bg-white border-top border-bottom">
         <div className="container">
-          <div className="text-center mb-4">
+          <Reveal className="text-center mb-4">
             <span className="section-eyebrow">CHERISHED WORDS</span>
             <h2 className="section-title">Customer Testimonials</h2>
             <div className="gold-divider" />
-          </div>
-          <div className="row g-4">
-            {testimonials.map((rev) => (
+          </Reveal>
+          <div className="row g-3 g-md-4">
+            {testimonials.map((rev, idx) => (
               <div key={rev.id} className="col-md-6 col-lg-3">
-                <div className="boutique-panel p-4 h-100 d-flex flex-column justify-content-between" style={{ backgroundColor: 'var(--my-ivory)' }}>
-                  <div>
-                    <div className="d-flex gap-1 mb-2" style={{ color: 'var(--my-gold)' }}>
-                      {Array.from({ length: Number(rev.rating || 5) }).map((_, i) => (
-                        <Star key={i} size={14} fill="currentColor" />
-                      ))}
-                    </div>
-                    <p className="small fst-italic mb-3">“{rev.comment}”</p>
-                  </div>
-                  <div className="d-flex align-items-center gap-2 pt-2 border-top">
-                    <CheckCircle2 size={15} className="text-success" />
+                <Reveal delay={idx * 85} className="h-100">
+                  <div className="boutique-panel p-4 h-100 d-flex flex-column justify-content-between" style={{ backgroundColor: 'var(--my-ivory)' }}>
                     <div>
-                      <div className="small fw-bold">{rev.customer_name}</div>
-                      <div className="text-muted" style={{ fontSize: '0.73rem' }}>
-                        {rev.location}
+                      <div className="d-flex gap-1 mb-2" style={{ color: 'var(--my-gold)' }}>
+                        {Array.from({ length: Number(rev.rating || 5) }).map((_, i) => (
+                          <Star key={i} size={14} fill="currentColor" />
+                        ))}
+                      </div>
+                      <p className="small fst-italic mb-3">“{rev.comment}”</p>
+                    </div>
+                    <div className="d-flex align-items-center gap-2 pt-2 border-top">
+                      <CheckCircle2 size={15} className="text-success" />
+                      <div>
+                        <div className="small fw-bold">{rev.customer_name}</div>
+                        <div className="text-muted" style={{ fontSize: '0.73rem' }}>
+                          {rev.location}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                </Reveal>
               </div>
             ))}
           </div>
@@ -453,22 +474,26 @@ export default function HomePage() {
       {/* 16. Instagram / Social Showcase */}
       <section className="py-5">
         <div className="container text-center">
-          <span className="section-eyebrow">COMMUNITY & STYLING</span>
-          <h2 className="section-title">Style With Us on Instagram</h2>
-          <p className="small text-muted mb-4">
-            Tag <strong>{settings.instagram_handle || '@melliyalboutique'}</strong> to be featured in our bridal and festive diaries.
-          </p>
+          <Reveal>
+            <span className="section-eyebrow">COMMUNITY & STYLING</span>
+            <h2 className="section-title">Style With Us on Instagram</h2>
+            <p className="small text-muted mb-4">
+              Tag <strong>{settings.instagram_handle || '@melliyalboutique'}</strong> to be featured in our bridal and festive diaries.
+            </p>
+          </Reveal>
           <div className="row g-3 mb-4">
-            {bestSellers.slice(0, 4).map((item) => (
+            {bestSellers.slice(0, 4).map((item, idx) => (
               <div key={item.id} className="col-6 col-md-3">
-                <Link to={`/product/${item.slug || item.id}`} className="d-block overflow-hidden rounded-3 border bg-white" style={{ aspectRatio: '1/1' }}>
-                  <img
-                    src={resolveMediaUrl(item.primary_image)}
-                    alt={item.name}
-                    className="w-100 h-100"
-                    style={{ objectFit: 'cover' }}
-                  />
-                </Link>
+                <Reveal delay={idx * 75}>
+                  <Link to={`/product/${item.slug || item.id}`} className="d-block overflow-hidden rounded-3 border bg-white insta-tile" style={{ aspectRatio: '1/1' }}>
+                    <img
+                      src={resolveMediaUrl(item.primary_image)}
+                      alt={item.name}
+                      className="w-100 h-100"
+                      style={{ objectFit: 'cover' }}
+                    />
+                  </Link>
+                </Reveal>
               </div>
             ))}
           </div>

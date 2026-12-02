@@ -37,13 +37,13 @@ export default function QuickViewModal() {
 
   return (
     <div
-      className="modal d-block"
+      className="modal d-block mobile-drawer-backdrop"
       tabIndex="-1"
       style={{ backgroundColor: 'rgba(42, 29, 16, 0.55)', zIndex: 1080 }}
       onClick={() => setQuickViewProduct(null)}
     >
       <div className="modal-dialog modal-lg modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-content border-0 overflow-hidden" style={{ borderRadius: '18px', backgroundColor: '#F8F3E9' }}>
+        <div className="modal-content border-0 overflow-hidden modal-luxury-pop" style={{ borderRadius: '18px', backgroundColor: '#F8F3E9' }}>
           <div className="modal-body p-0">
             <button
               type="button"

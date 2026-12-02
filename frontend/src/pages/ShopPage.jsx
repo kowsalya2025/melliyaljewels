@@ -4,6 +4,7 @@ import { Filter, RotateCcw, Search } from 'lucide-react';
 import api from '../services/api';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
+import Reveal from '../components/Reveal';
 
 export default function ShopPage() {
   const { categories } = useStore();
@@ -268,9 +269,11 @@ export default function ShopPage() {
           ) : (
             <>
               <div className="row g-3 g-md-4">
-                {products.map((p) => (
+                {products.map((p, idx) => (
                   <div key={p.id} className="col-6 col-md-4">
-                    <ProductCard product={p} />
+                    <Reveal delay={(idx % 3) * 70} className="h-100">
+                      <ProductCard product={p} />
+                    </Reveal>
                   </div>
                 ))}
               </div>

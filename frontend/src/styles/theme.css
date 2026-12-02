@@ -51,21 +51,39 @@ a {
 
 /* Luxury Buttons */
 .btn-gold {
+  position: relative;
+  overflow: hidden;
   background-color: var(--my-gold);
   color: var(--my-white);
   border: 1px solid var(--my-gold);
   font-weight: 600;
   letter-spacing: 0.03em;
   border-radius: var(--radius-sm);
-  transition: all 0.25s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.btn-gold::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.36) 50%, transparent 100%);
+  transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-gold:hover::after {
+  left: 140%;
 }
 
 .btn-gold:hover, .btn-gold:focus {
   background-color: var(--my-gold-dark);
   border-color: var(--my-gold-dark);
   color: var(--my-white);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(197, 162, 83, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(197, 162, 83, 0.36);
 }
 
 .btn-brown {
@@ -123,12 +141,22 @@ a {
 
 /* Header & Navigation */
 .boutique-header {
-  background-color: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(8px);
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--my-border);
   position: sticky;
   top: 0;
   z-index: 1030;
+  transition: box-shadow 0.3s ease, background-color 0.3s ease;
+}
+
+.boutique-header.is-scrolled {
+  background-color: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 10px 30px rgba(73, 53, 31, 0.08);
+}
+
+.boutique-header.is-scrolled .navbar-brand-link .brand-logo-img {
+  transform: scale(0.92);
 }
 
 .nav-link-boutique {
@@ -405,7 +433,116 @@ a {
 .btn-outline-brown:active,
 .category-card:active,
 .product-card:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
+}
+
+/* Scroll-Triggered Luxury Reveals & Route Transitions */
+.reveal-box {
+  opacity: 0;
+  will-change: opacity, transform;
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-up {
+  transform: translateY(28px) scale(0.985);
+}
+
+.reveal-left {
+  transform: translateX(-28px);
+}
+
+.reveal-right {
+  transform: translateX(28px);
+}
+
+.reveal-scale {
+  transform: scale(0.94);
+}
+
+.reveal-box.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@keyframes pageCrossFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-transition-wrap {
+  animation: pageCrossFade 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes modalLuxuryPop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-luxury-pop {
+  animation: modalLuxuryPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes badgePop {
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.badge-count {
+  animation: badgePop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.why-icon-ring {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+}
+
+.boutique-panel:hover .why-icon-ring {
+  transform: translateY(-4px) scale(1.08);
+  background-color: var(--my-beige) !important;
+}
+
+.insta-tile {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.insta-tile img {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.insta-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+.insta-tile:hover img {
+  transform: scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-box,
+  .page-transition-wrap,
+  .anim-fade-up,
+  .hero-image-wrap img,
+  .whatsapp-float-btn,
+  .modal-luxury-pop {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* Section Headers */
