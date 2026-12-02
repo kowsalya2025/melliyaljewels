@@ -72,8 +72,8 @@ export default function StoreLayout() {
               >
                 {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
               </button>
-              <Link to="/" className="text-decoration-none">
-                <BrandLogo height={52} />
+              <Link to="/" className="text-decoration-none navbar-brand-link">
+                <BrandLogo height={84} />
               </Link>
             </div>
 
@@ -112,7 +112,7 @@ export default function StoreLayout() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   style={{
-                    width: '205px',
+                    width: '180px',
                     borderRadius: '999px',
                     backgroundColor: 'var(--my-ivory)',
                     borderColor: 'var(--my-border)',

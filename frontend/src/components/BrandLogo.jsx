@@ -13,18 +13,19 @@ export default function BrandLogo({ variant = 'light', height = 56, showTagline 
       <img
         src={melliyalLogo}
         alt="MelliYal Boutique — மெல்லியல் Boutique"
+        className="brand-logo-img flex-shrink-0"
         style={{
           height: `${height}px`,
           width: `${height}px`,
           objectFit: 'contain',
           borderRadius: '50%',
-          boxShadow: '0 2px 10px rgba(73, 53, 31, 0.14)',
+          boxShadow: '0 3px 12px rgba(73, 53, 31, 0.16)',
         }}
       />
       <div className="text-start lh-1">
         <div
           style={{
-            fontSize: height < 48 ? '0.68rem' : '0.78rem',
+            fontSize: height < 48 ? '0.68rem' : height >= 76 ? '0.84rem' : '0.78rem',
             color: isDarkBg ? '#DFC686' : '#A68438',
             fontWeight: 600,
             letterSpacing: '0.03em',
@@ -35,7 +36,7 @@ export default function BrandLogo({ variant = 'light', height = 56, showTagline 
         <div
           className="font-serif-luxury fw-bold"
           style={{
-            fontSize: height < 48 ? '1.15rem' : '1.42rem',
+            fontSize: height < 48 ? '1.15rem' : height >= 76 ? '1.62rem' : '1.42rem',
             color: isDarkBg ? '#F8F3E9' : '#49351F',
             lineHeight: 1.08,
           }}

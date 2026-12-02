@@ -130,12 +130,29 @@ a {
 }
 
 .nav-link-boutique {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 500;
   color: var(--my-brown);
-  padding: 0.5rem 0.85rem;
+  padding: 0.45rem 0.65rem;
+  white-space: nowrap;
   position: relative;
   transition: color 0.2s ease;
+}
+
+.brand-logo-img {
+  transition: transform 0.25s ease;
+}
+
+.navbar-brand-link .brand-logo-img {
+  width: 64px !important;
+  height: 64px !important;
+}
+
+@media (min-width: 768px) {
+  .navbar-brand-link .brand-logo-img {
+    width: 84px !important;
+    height: 84px !important;
+  }
 }
 
 .nav-link-boutique:hover,
