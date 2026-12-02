@@ -146,47 +146,21 @@ a {
 }
 
 .navbar-brand-link .brand-logo-img {
-  width: 52px !important;
-  height: 52px !important;
-}
-
-.navbar-brand-link .brand-wordmark-tamil {
-  font-size: 0.66rem !important;
-  white-space: nowrap;
-}
-
-.navbar-brand-link .brand-wordmark-title {
-  font-size: 1.12rem !important;
-  white-space: nowrap;
-}
-
-.navbar-brand-link .brand-tagline-sub {
-  display: none;
+  width: 60px !important;
+  height: 60px !important;
 }
 
 @media (min-width: 576px) {
   .navbar-brand-link .brand-logo-img {
-    width: 68px !important;
-    height: 68px !important;
-  }
-  .navbar-brand-link .brand-wordmark-title {
-    font-size: 1.38rem !important;
-  }
-  .navbar-brand-link .brand-tagline-sub {
-    display: block;
+    width: 74px !important;
+    height: 74px !important;
   }
 }
 
 @media (min-width: 992px) {
   .navbar-brand-link .brand-logo-img {
-    width: 84px !important;
-    height: 84px !important;
-  }
-  .navbar-brand-link .brand-wordmark-tamil {
-    font-size: 0.84rem !important;
-  }
-  .navbar-brand-link .brand-wordmark-title {
-    font-size: 1.62rem !important;
+    width: 86px !important;
+    height: 86px !important;
   }
 }
 

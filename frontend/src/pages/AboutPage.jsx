@@ -11,7 +11,7 @@ export default function AboutPage() {
     <div className="container py-5">
       <div className="boutique-panel p-4 p-md-5 mx-auto" style={{ maxWidth: '880px' }}>
         <div className="text-center mb-4">
-          <BrandLogo height={64} />
+          <BrandLogo height={96} />
           <div className="gold-divider mt-4" />
           <h1 className="font-serif-luxury fw-bold mb-2">
             {settings.about_title || 'Crafted for the Grace Within You'}

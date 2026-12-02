@@ -320,7 +320,7 @@ export default function StoreLayout() {
         <div className="container">
           <div className="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
             <div className="col-lg-4">
-              <BrandLogo variant="dark" height={54} />
+              <BrandLogo height={76} />
               <p className="small mt-3 opacity-75">
                 {settings.footer_note ||
                   'Curated Indian imitation jewellery crafted with love, elegance, and heritage.'}

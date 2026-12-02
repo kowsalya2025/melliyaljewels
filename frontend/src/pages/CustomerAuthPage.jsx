@@ -81,7 +81,7 @@ export default function CustomerAuthPage() {
     <div className="container py-5">
       <div className="boutique-panel p-4 p-md-5 mx-auto" style={{ maxWidth: '470px' }}>
         <div className="text-center mb-4">
-          <BrandLogo height={54} />
+          <BrandLogo height={88} />
           <h3 className="font-serif-luxury fw-bold mt-3 mb-1">
             {mode === 'login'
               ? 'Customer Sign In'

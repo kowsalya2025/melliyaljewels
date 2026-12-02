@@ -63,7 +63,7 @@ export default function AdminLayout() {
       {/* Desktop Sidebar */}
       <aside className="admin-sidebar d-none d-lg-flex flex-column p-3 no-print">
         <div className="pb-3 mb-3 border-bottom border-secondary border-opacity-25">
-          <BrandLogo variant="dark" height={44} showTagline={false} />
+          <BrandLogo height={64} />
           <div className="small opacity-75 mt-2">Owner Management Panel</div>
         </div>
 

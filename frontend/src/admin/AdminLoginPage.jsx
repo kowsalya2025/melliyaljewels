@@ -47,7 +47,7 @@ export default function AdminLoginPage() {
     >
       <div className="boutique-panel p-4 p-md-5 w-100" style={{ maxWidth: '440px' }}>
         <div className="text-center mb-4">
-          <BrandLogo height={58} />
+          <BrandLogo height={88} />
           <div className="mt-3 d-inline-flex align-items-center gap-1 px-3 py-1 rounded-pill small fw-semibold" style={{ backgroundColor: 'var(--my-beige-soft)' }}>
             <Lock size={13} /> Owner & Admin Console
           </div>
