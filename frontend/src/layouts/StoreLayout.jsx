@@ -7,7 +7,6 @@ import {
   Mail,
   MapPin,
   Menu,
-  MessageCircle,
   Phone,
   Search,
   ShoppingBag,
@@ -18,6 +17,7 @@ import BrandLogo from '../components/BrandLogo';
 import QuickViewModal from '../components/QuickViewModal';
 import CartDrawer from '../components/CartDrawer';
 import BoutiqueOfferPopup from '../components/BoutiqueOfferPopup';
+import WhatsAppConcierge, { WhatsAppGlyph } from '../components/WhatsAppConcierge';
 import { useStore } from '../context/StoreContext';
 import api, { buildWhatsAppUrl, formatINR } from '../services/api';
 
@@ -373,9 +373,9 @@ export default function StoreLayout() {
                 )}
                 target="_blank"
                 rel="noreferrer"
-                className="btn btn-gold w-100 d-flex align-items-center justify-content-center gap-2"
+                className="btn btn-whatsapp-luxury w-100"
               >
-                <MessageCircle size={17} /> Chat on WhatsApp
+                <WhatsAppGlyph size={17} /> Chat on WhatsApp
               </a>
             </div>
           </aside>
@@ -557,22 +557,8 @@ export default function StoreLayout() {
           </div>
         )}
 
-      {/* Floating WhatsApp Enquiry Button */}
-      <a
-        href={buildWhatsAppUrl(
-          settings.whatsapp_number,
-          'Namaskaram MelliYal Boutique! I would like to enquire about your jewellery collection.'
-        )}
-        target="_blank"
-        rel="noreferrer"
-        className="btn btn-brown rounded-pill shadow-lg position-fixed bottom-0 end-0 m-3 d-inline-flex align-items-center gap-2 px-3 py-2 whatsapp-float-btn no-print"
-        style={{ zIndex: 1050, border: '1px solid var(--my-gold)' }}
-        title="Enquire or Order on WhatsApp"
-      >
-        <MessageCircle size={18} style={{ color: 'var(--my-gold-light)' }} />
-        <span className="small fw-semibold d-none d-sm-inline">WhatsApp Enquiry</span>
-        <span className="small fw-semibold d-inline d-sm-none">Enquire</span>
-      </a>
+      {/* Luxury WhatsApp Concierge Widget */}
+      <WhatsAppConcierge />
     </div>
   );
 }

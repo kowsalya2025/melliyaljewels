@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircle, Sparkles, Tag, X } from 'lucide-react';
+import { Sparkles, Tag, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { buildWhatsAppUrl } from '../services/api';
 import BrandLogo from './BrandLogo';
+import { WhatsAppGlyph } from './WhatsAppConcierge';
 
 /**
  * Luxury boutique welcome & festive offer popup (shown once per session).
@@ -103,9 +104,9 @@ export default function BoutiqueOfferPopup() {
                 href={waUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="btn btn-outline-brown flex-grow-1 py-2 d-inline-flex align-items-center justify-content-center gap-2"
+                className="btn btn-whatsapp-luxury flex-grow-1 py-2"
               >
-                <MessageCircle size={17} /> Enquire on WhatsApp
+                <WhatsAppGlyph size={17} /> Enquire on WhatsApp
               </a>
             </div>
           </div>

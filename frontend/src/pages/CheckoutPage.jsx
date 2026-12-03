@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { CheckCircle2, CreditCard, Lock, MessageCircle, ShieldCheck, Smartphone, Truck } from 'lucide-react';
+import { CheckCircle2, CreditCard, Lock, ShieldCheck, Smartphone, Truck } from 'lucide-react';
 import api, { buildWhatsAppUrl, formatINR, formatPaymentMethodLabel, resolveMediaUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
+import { WhatsAppGlyph } from '../components/WhatsAppConcierge';
 
 export default function CheckoutPage() {
   const { cart, customer, siteConfig, refreshCart, showToast } = useStore();
@@ -214,9 +215,9 @@ export default function CheckoutPage() {
               href={waOrderUrl}
               target="_blank"
               rel="noreferrer"
-              className="btn btn-gold px-4 d-inline-flex align-items-center gap-2"
+              className="btn btn-whatsapp-luxury px-4"
             >
-              <MessageCircle size={18} /> Send Order on WhatsApp
+              <WhatsAppGlyph size={18} /> Send Order on WhatsApp
             </a>
             {customer && (
               <Link to="/account" className="btn btn-brown px-4">
@@ -419,7 +420,7 @@ export default function CheckoutPage() {
                   />
                   <div>
                     <div className="fw-bold d-flex align-items-center gap-2">
-                      <MessageCircle size={17} /> Order via WhatsApp (Recommended)
+                      <WhatsAppGlyph size={17} className="text-success" /> Order via WhatsApp (Recommended)
                     </div>
                     <div className="small text-muted">
                       Your order is saved with a unique Order ID, and you can confirm directly with our boutique on WhatsApp (GPay / PhonePe / Cash).

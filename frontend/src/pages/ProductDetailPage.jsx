@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   CheckCircle2,
   Heart,
-  MessageCircle,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -14,6 +13,7 @@ import {
 import api, { buildWhatsAppUrl, formatINR, resolveMediaUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
+import { WhatsAppGlyph } from '../components/WhatsAppConcierge';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
@@ -298,9 +298,9 @@ export default function ProductDetailPage() {
               )}
               target="_blank"
               rel="noreferrer"
-              className="btn btn-outline-brown w-100 py-2 mb-4 d-flex align-items-center justify-content-center gap-2"
+              className="btn btn-whatsapp-luxury w-100 py-2 mb-4"
             >
-              <MessageCircle size={18} /> Order or Enquire on WhatsApp
+              <WhatsAppGlyph size={18} /> Order or Enquire on WhatsApp
             </a>
 
             {/* Specifications */}

@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, MessageCircle, ShoppingBag, Sparkles, Trash2, X } from 'lucide-react';
+import { ArrowRight, ShoppingBag, Sparkles, Trash2, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { buildWhatsAppUrl, formatINR, resolveMediaUrl } from '../services/api';
+import { WhatsAppGlyph } from './WhatsAppConcierge';
 
 export default function CartDrawer() {
   const {
@@ -198,9 +199,9 @@ export default function CartDrawer() {
                   href={waUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn btn-outline-brown btn-sm flex-grow-1 d-flex align-items-center justify-content-center gap-1"
+                  className="btn btn-whatsapp-luxury btn-sm flex-grow-1"
                 >
-                  <MessageCircle size={15} /> WhatsApp Order
+                  <WhatsAppGlyph size={15} /> WhatsApp Order
                 </a>
                 <button
                   type="button"

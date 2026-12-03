@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, MessageCircle, ShoppingBag, Tag, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowRight, ShoppingBag, Tag, Trash2 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import api, { buildWhatsAppUrl, formatINR, resolveMediaUrl } from '../services/api';
+import { WhatsAppGlyph } from '../components/WhatsAppConcierge';
 
 export default function CartPage() {
   const { cart, siteConfig, updateCartQty, removeCartItem, showToast } = useStore();
@@ -239,9 +240,9 @@ export default function CartPage() {
               )}
               target="_blank"
               rel="noreferrer"
-              className="btn btn-outline-brown w-100 mt-2 py-2 d-flex align-items-center justify-content-center gap-2"
+              className="btn btn-whatsapp-luxury w-100 mt-2 py-2"
             >
-              <MessageCircle size={17} /> Quick Order / Enquire on WhatsApp
+              <WhatsAppGlyph size={17} /> Quick Order / Enquire on WhatsApp
             </a>
           </div>
         </div>

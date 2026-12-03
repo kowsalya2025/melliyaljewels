@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Instagram, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
+import { Instagram, Mail, MapPin, Phone, Send } from 'lucide-react';
 import api, { buildWhatsAppUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
+import { WhatsAppGlyph } from '../components/WhatsAppConcierge';
 
 export default function ContactPage() {
   const { siteConfig, showToast } = useStore();
@@ -77,9 +78,9 @@ export default function ContactPage() {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="btn btn-gold d-flex align-items-center justify-content-center gap-2"
+                className="btn btn-whatsapp-luxury"
               >
-                <MessageCircle size={18} /> Chat on WhatsApp
+                <WhatsAppGlyph size={18} /> Chat on WhatsApp
               </a>
               {settings.instagram_url && (
                 <a
@@ -161,9 +162,9 @@ export default function ContactPage() {
                   )}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn btn-gold px-4 d-inline-flex align-items-center gap-2"
+                  className="btn btn-whatsapp-luxury px-4"
                 >
-                  <MessageCircle size={16} /> Send via WhatsApp
+                  <WhatsAppGlyph size={16} /> Send via WhatsApp
                 </a>
               </div>
             </form>
