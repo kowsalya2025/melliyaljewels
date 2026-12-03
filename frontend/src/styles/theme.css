@@ -944,23 +944,25 @@ a {
    VELORA-INSPIRED HIGH-CRAFT ANIMATIONS, TICKER, CART DRAWER & POPUPS
    ============================================================================ */
 
-/* Ambient Champagne Gold Drift & Subtle Sparkles */
+/* Ambient Jewel-Toned Aurora Drift & Rising Colorful Gem Particles */
 body::before {
   content: '';
   position: fixed;
-  inset: -12%;
+  inset: -14%;
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 16% 36%, rgba(197, 162, 83, 0.22) 0%, transparent 44%),
-    radial-gradient(ellipse at 82% 24%, rgba(223, 198, 134, 0.24) 0%, transparent 40%),
-    radial-gradient(ellipse at 60% 88%, rgba(166, 132, 56, 0.16) 0%, transparent 46%);
-  animation: luxuryBgDrift 12s ease-in-out infinite alternate;
+    radial-gradient(ellipse at 14% 28%, rgba(197, 162, 83, 0.30) 0%, transparent 44%),
+    radial-gradient(ellipse at 85% 22%, rgba(181, 52, 74, 0.16) 0%, transparent 40%),
+    radial-gradient(ellipse at 76% 78%, rgba(46, 125, 91, 0.16) 0%, transparent 44%),
+    radial-gradient(ellipse at 25% 84%, rgba(223, 198, 134, 0.28) 0%, transparent 46%);
+  animation: luxuryBgDrift 10s ease-in-out infinite alternate;
 }
 
 @keyframes luxuryBgDrift {
-  from { transform: translate3d(-5%, -4%, 0); }
-  to { transform: translate3d(6%, 5%, 0); }
+  0% { transform: translate3d(-6%, -5%, 0) scale(1); }
+  50% { transform: translate3d(4%, 2%, 0) scale(1.04); }
+  100% { transform: translate3d(7%, 6%, 0) scale(1); }
 }
 
 .ambient-particles {
@@ -974,25 +976,121 @@ body::before {
 .ambient-particles > span {
   position: absolute;
   left: var(--particle-x);
-  bottom: -1.5rem;
-  color: rgba(166, 132, 56, 0.62);
-  font-size: var(--particle-size, 0.95rem);
-  animation: luxuryParticleRise var(--particle-time, 14s) linear var(--particle-delay, 0s) infinite;
+  bottom: -2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--particle-size, 1rem);
+  animation: luxuryParticleRise var(--particle-time, 12s) linear var(--particle-delay, 0s) infinite;
 }
 
-.ambient-particles > :nth-child(1) { --particle-x: 4%; --particle-delay: -9s; }
-.ambient-particles > :nth-child(2) { --particle-x: 11%; --particle-delay: -5s; --particle-size: 1.15rem; }
-.ambient-particles > :nth-child(3) { --particle-x: 22%; --particle-delay: -12s; --particle-time: 18s; }
-.ambient-particles > :nth-child(4) { --particle-x: 82%; --particle-delay: -8s; --particle-time: 16s; }
-.ambient-particles > :nth-child(5) { --particle-x: 91%; --particle-delay: -4s; --particle-size: 1.1rem; }
-.ambient-particles > :nth-child(6) { --particle-x: 96%; --particle-delay: -11s; }
+.ambient-particles .gem-gold {
+  color: #C5A253;
+  text-shadow: 0 0 10px rgba(197, 162, 83, 0.65);
+}
+
+.ambient-particles .gem-ruby {
+  color: #B5344A;
+  text-shadow: 0 0 10px rgba(181, 52, 74, 0.45);
+}
+
+.ambient-particles .gem-emerald {
+  color: #2E7D5B;
+  text-shadow: 0 0 10px rgba(46, 125, 91, 0.45);
+}
+
+.ambient-particles .gem-pearl {
+  width: var(--particle-size, 0.9rem);
+  height: var(--particle-size, 0.9rem);
+  border-radius: 50%;
+  border: 1.5px solid rgba(197, 162, 83, 0.78);
+  background: radial-gradient(circle at 30% 25%, #FFFFFF, rgba(248, 229, 187, 0.55) 55%, transparent 80%);
+  box-shadow: 0 0 10px rgba(197, 162, 83, 0.45);
+}
+
+.ambient-particles > :nth-child(1)  { --particle-x: 4%;  --particle-delay: -2s;  --particle-time: 11s; --particle-size: 1.15rem; }
+.ambient-particles > :nth-child(2)  { --particle-x: 11%; --particle-delay: -7s;  --particle-time: 14s; --particle-size: 0.95rem; }
+.ambient-particles > :nth-child(3)  { --particle-x: 19%; --particle-delay: -4s;  --particle-time: 13s; --particle-size: 1.05rem; }
+.ambient-particles > :nth-child(4)  { --particle-x: 29%; --particle-delay: -9s;  --particle-time: 15s; --particle-size: 0.85rem; }
+.ambient-particles > :nth-child(5)  { --particle-x: 42%; --particle-delay: -6s;  --particle-time: 12s; --particle-size: 1.1rem; }
+.ambient-particles > :nth-child(6)  { --particle-x: 56%; --particle-delay: -11s; --particle-time: 14s; --particle-size: 0.95rem; }
+.ambient-particles > :nth-child(7)  { --particle-x: 68%; --particle-delay: -3s;  --particle-time: 13s; --particle-size: 1.15rem; }
+.ambient-particles > :nth-child(8)  { --particle-x: 78%; --particle-delay: -8s;  --particle-time: 11s; --particle-size: 0.9rem; }
+.ambient-particles > :nth-child(9)  { --particle-x: 86%; --particle-delay: -5s;  --particle-time: 15s; --particle-size: 1.2rem; }
+.ambient-particles > :nth-child(10) { --particle-x: 94%; --particle-delay: -10s; --particle-time: 12s; --particle-size: 1rem; }
 
 @keyframes luxuryParticleRise {
-  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
-  15%, 85% { opacity: 0.72; }
-  50% { transform: translate3d(0.75rem, -55vh, 0) rotate(90deg); }
-  100% { transform: translate3d(0.2rem, -108vh, 0) rotate(180deg); opacity: 0; }
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8); opacity: 0; }
+  12%, 86% { opacity: 0.88; }
+  50%  { transform: translate3d(1.1rem, -56vh, 0) rotate(180deg) scale(1.15); }
+  100% { transform: translate3d(-0.4rem, -110vh, 0) rotate(360deg) scale(0.9); opacity: 0; }
 }
+
+/* Flowing Jewel-Tone Ribbon Bar Under Header */
+.jewel-ribbon-bar {
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, #C5A253, #B5344A, #2E7D5B, #DFC686, #C5A253);
+  background-size: 240% 100%;
+  animation: jewelRibbonFlow 6s linear infinite;
+}
+
+@keyframes jewelRibbonFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 240% 50%; }
+}
+
+/* Animated Jewel Border Glow on Hero Card & Continuous Ken-Burns Motion */
+.hero-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: var(--my-white);
+  border: 2px solid transparent;
+  background-image:
+    linear-gradient(#ffffff, #ffffff),
+    linear-gradient(125deg, #C5A253, #B5344A, #2E7D5B, #DFC686, #C5A253);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-size: 100% 100%, 260% 260%;
+  animation: jewelRibbonFlow 8s ease infinite;
+  box-shadow: 0 18px 46px rgba(73, 53, 31, 0.12);
+}
+
+.hero-image-wrap img {
+  animation: heroKenBurnsLoop 14s ease-in-out infinite alternate !important;
+}
+
+@keyframes heroKenBurnsLoop {
+  0%   { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
+}
+
+/* Gentle Logo Crest Shimmer Halo */
+.navbar-brand-link .brand-logo-img {
+  animation: logoGlowPulse 4.5s ease-in-out infinite;
+}
+
+@keyframes logoGlowPulse {
+  0%, 100% { box-shadow: 0 3px 12px rgba(73, 53, 31, 0.16), 0 0 0 0 rgba(197, 162, 83, 0.35); }
+  50% { box-shadow: 0 5px 18px rgba(197, 162, 83, 0.45), 0 0 0 6px rgba(197, 162, 83, 0); }
+}
+
+/* Continuous Gentle Float for Why-Shop-With-Us Icons & Colorful Jewel Accents */
+.why-float-1 { animation: iconFloatBob 3.6s ease-in-out infinite; }
+.why-float-2 { animation: iconFloatBob 3.6s ease-in-out 0.6s infinite; }
+.why-float-3 { animation: iconFloatBob 3.6s ease-in-out 1.2s infinite; }
+.why-float-4 { animation: iconFloatBob 3.6s ease-in-out 1.8s infinite; }
+
+@keyframes iconFloatBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.review-card-gold { border-top: 3px solid #C5A253 !important; }
+.review-card-ruby { border-top: 3px solid #B5344A !important; }
+.review-card-emerald { border-top: 3px solid #2E7D5B !important; }
+.review-card-bronze { border-top: 3px solid #8A6230 !important; }
 
 /* Header Icon Sparkle Burst */
 .header-sparkles {

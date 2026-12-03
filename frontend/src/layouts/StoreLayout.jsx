@@ -85,14 +85,18 @@ export default function StoreLayout() {
 
   return (
     <div className="d-flex flex-column min-vh-100">
-      {/* Ambient Floating Gold Sparkles */}
+      {/* Ambient Floating Colorful Jewel Particles (Gold, Ruby Kemp, Emerald, Pearl) */}
       <div className="ambient-particles no-print" aria-hidden="true">
-        <span>✦</span>
-        <span>✦</span>
-        <span>✦</span>
-        <span>✦</span>
-        <span>✦</span>
-        <span>✦</span>
+        <span className="gem-gold">✦</span>
+        <span className="gem-pearl" />
+        <span className="gem-ruby">◆</span>
+        <span className="gem-emerald">◈</span>
+        <span className="gem-gold">✦</span>
+        <span className="gem-pearl" />
+        <span className="gem-ruby">◆</span>
+        <span className="gem-gold">✦</span>
+        <span className="gem-emerald">◈</span>
+        <span className="gem-pearl" />
       </div>
 
       {/* 1. Announcement Bar */}
@@ -238,6 +242,7 @@ export default function StoreLayout() {
             </div>
           )}
         </div>
+        <div className="jewel-ribbon-bar" />
       </header>
 
       {/* Animated Slide-In Mobile Drawer */}

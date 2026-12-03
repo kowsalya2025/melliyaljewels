@@ -59,6 +59,15 @@ export default function HomePage() {
     };
   }, []);
 
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        setStoryFlipped((v) => !v);
+      }
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const heroBanner = siteConfig?.banners?.find((b) => b.placement === 'hero') || {
     badge_text: 'NEW FESTIVE EDIT 2026',
     title: 'Timeless Grace in Every Detail',
@@ -469,33 +478,41 @@ export default function HomePage() {
                 icon: <Sparkles size={26} />,
                 title: '22K-Inspired Craftsmanship',
                 desc: 'Authentic South Indian antique matte, Kemp, and champagne gold finishes.',
+                bg: '#F7EED7',
+                color: '#A68438',
               },
               {
                 icon: <ShieldCheck size={26} />,
                 title: 'Skin-Friendly Alloys',
                 desc: 'Nickel-free, lightweight jewellery crafted for all-day comfort.',
+                bg: '#F9E6E9',
+                color: '#B5344A',
               },
               {
                 icon: <Truck size={26} />,
                 title: 'Safe Pan-India Delivery',
                 desc: 'Velvet-cushioned tamper-proof packaging dispatched across India.',
+                bg: '#E3F2EB',
+                color: '#2E7D5B',
               },
               {
                 icon: <Award size={26} />,
                 title: 'Owner-Curated Quality',
                 desc: 'Every single jewel is hand-inspected and tagged with a unique boutique code.',
+                bg: '#F3EBDC',
+                color: '#6C4A26',
               },
             ].map((item, idx) => (
               <div key={idx} className="col-6 col-lg-3">
                 <Reveal delay={idx * 90} className="h-100">
                   <div className="boutique-panel p-3 p-md-4 text-center h-100">
                     <div
-                      className="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 why-icon-ring"
+                      className={`d-inline-flex align-items-center justify-content-center rounded-circle mb-3 why-icon-ring why-float-${idx + 1}`}
                       style={{
-                        width: '56px',
-                        height: '56px',
-                        backgroundColor: 'var(--my-beige-soft)',
-                        color: 'var(--my-gold-dark)',
+                        width: '58px',
+                        height: '58px',
+                        backgroundColor: item.bg,
+                        color: item.color,
                       }}
                     >
                       {item.icon}
@@ -599,8 +616,10 @@ export default function HomePage() {
           <div className={testimonials.length > 1 ? 'review-marquee-track' : 'container d-flex flex-wrap gap-3'}>
             {(testimonials.length > 1 ? [0, 1] : [0]).map((copy) => (
               <div key={copy} className="review-marquee-group" aria-hidden={copy === 1 ? true : undefined}>
-                {testimonials.map((rev) => (
-                  <article key={`${copy}-${rev.id}`} className="review-marquee-card">
+                {testimonials.map((rev, idx) => {
+                  const accentClass = ['review-card-gold', 'review-card-ruby', 'review-card-emerald', 'review-card-bronze'][idx % 4];
+                  return (
+                  <article key={`${copy}-${rev.id}`} className={`review-marquee-card ${accentClass}`}>
                     <div>
                       <div className="review-stars-sweep mb-2" style={{ color: 'var(--my-gold)' }}>
                         {Array.from({ length: Number(rev.rating || 5) }).map((_, i) => (
@@ -619,7 +638,8 @@ export default function HomePage() {
                       </div>
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             ))}
           </div>
