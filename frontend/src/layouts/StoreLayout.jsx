@@ -17,6 +17,7 @@ import {
 import BrandLogo from '../components/BrandLogo';
 import QuickViewModal from '../components/QuickViewModal';
 import CartDrawer from '../components/CartDrawer';
+import BoutiqueOfferPopup from '../components/BoutiqueOfferPopup';
 import { useStore } from '../context/StoreContext';
 import api, { buildWhatsAppUrl, formatINR } from '../services/api';
 
@@ -447,6 +448,7 @@ export default function StoreLayout() {
 
       <QuickViewModal />
       <CartDrawer />
+      <BoutiqueOfferPopup />
 
       {/* Floating Frosted Mini-Basket Bar (Drag-and-Drop enabled, inspired by VELORA) */}
       {cart.item_count > 0 &&

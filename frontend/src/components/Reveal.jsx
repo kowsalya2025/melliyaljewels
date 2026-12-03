@@ -32,11 +32,16 @@ export default function Reveal({
           }
         });
       },
-      { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0.01, rootMargin: '60px 0px 60px 0px' }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    // Safety fallback so dynamically loaded content never stays invisible
+    const safetyTimer = window.setTimeout(() => setVisible(true), 850);
+    return () => {
+      window.clearTimeout(safetyTimer);
+      observer.disconnect();
+    };
   }, []);
 
   return (

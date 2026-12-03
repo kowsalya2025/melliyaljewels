@@ -18,7 +18,7 @@ import heroFallbackImg from '../assets/hero-fallback.png';
 import promoFallbackImg from '../assets/promo-fallback.png';
 
 export default function HomePage() {
-  const { siteConfig, categories, showToast } = useStore();
+  const { siteConfig, categories, backendConnected, showToast } = useStore();
   const [newArrivals, setNewArrivals] = useState([]);
   const [bestSellers, setBestSellers] = useState([]);
   const [trending, setTrending] = useState([]);
@@ -220,6 +220,13 @@ export default function HomePage() {
             <h2 className="section-title">Shop by Category</h2>
             <div className="gold-divider" />
           </Reveal>
+
+          {!backendConnected && categories.length === 0 && (
+            <div className="boutique-panel p-4 text-center small text-muted mb-3">
+              <strong>Live Catalog Waiting for Backend API:</strong> Connect your PHP + MySQL server by setting{' '}
+              <code>VITE_API_URL</code> in Vercel Environment Variables to display your live categories, products, and cart.
+            </div>
+          )}
 
           <div className="row g-3 g-md-4">
             {categories.map((cat, idx) => (

@@ -22,6 +22,7 @@ export function StoreProvider({ children }) {
     testimonials: [],
   });
   const [categories, setCategories] = useState([]);
+  const [backendConnected, setBackendConnected] = useState(true);
   const [cart, setCart] = useState({
     items: [],
     item_count: 0,
@@ -60,9 +61,16 @@ export function StoreProvider({ children }) {
   const refreshCategories = useCallback(async () => {
     try {
       const res = await api.get('/api/categories');
-      setCategories(res.data?.data || []);
+      if (Array.isArray(res.data?.data)) {
+        setCategories(res.data.data);
+        setBackendConnected(true);
+      } else {
+        setCategories([]);
+        setBackendConnected(false);
+      }
     } catch {
       setCategories([]);
+      setBackendConnected(false);
     }
   }, []);
 
@@ -216,6 +224,7 @@ export function StoreProvider({ children }) {
       value={{
         siteConfig,
         categories,
+        backendConnected,
         cart,
         wishlistIds,
         customer,

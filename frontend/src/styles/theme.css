@@ -32,10 +32,16 @@ body {
   margin: 0;
   max-width: 100%;
   overflow-x: hidden;
+  isolation: isolate;
   background-color: var(--my-ivory);
   color: var(--my-brown);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+main section.bg-white {
+  background-color: rgba(255, 253, 249, 0.72) !important;
+  backdrop-filter: blur(4px);
 }
 
 h1, h2, h3, h4, .font-serif-luxury {
@@ -244,8 +250,28 @@ a {
 
 /* Hero Section */
 .hero-section {
-  background: linear-gradient(120deg, var(--my-ivory) 0%, var(--my-beige) 100%);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(120deg, rgba(248, 243, 233, 0.85) 0%, rgba(233, 221, 200, 0.85) 100%);
   border-bottom: 1px solid var(--my-border);
+}
+
+.hero-section::after {
+  content: '';
+  position: absolute;
+  inset: -15% 25% 0 -15%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 30% 30%, rgba(197, 162, 83, 0.28), transparent 52%),
+    radial-gradient(ellipse at 75% 75%, rgba(223, 198, 134, 0.25), transparent 50%);
+  animation: heroGoldAura 9s ease-in-out infinite alternate;
+}
+
+@keyframes heroGoldAura {
+  from { transform: translate3d(-5%, -4%, 0); opacity: 0.6; }
+  to { transform: translate3d(8%, 5%, 0); opacity: 1; }
 }
 
 .hero-card {
@@ -926,22 +952,22 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 16% 36%, rgba(197, 162, 83, 0.14) 0%, transparent 42%),
-    radial-gradient(ellipse at 82% 24%, rgba(223, 198, 134, 0.16) 0%, transparent 38%),
-    radial-gradient(ellipse at 60% 88%, rgba(166, 132, 56, 0.11) 0%, transparent 44%);
+    radial-gradient(ellipse at 16% 36%, rgba(197, 162, 83, 0.22) 0%, transparent 44%),
+    radial-gradient(ellipse at 82% 24%, rgba(223, 198, 134, 0.24) 0%, transparent 40%),
+    radial-gradient(ellipse at 60% 88%, rgba(166, 132, 56, 0.16) 0%, transparent 46%);
   animation: luxuryBgDrift 12s ease-in-out infinite alternate;
 }
 
 @keyframes luxuryBgDrift {
-  from { transform: translate3d(-4%, -3%, 0); }
-  to { transform: translate3d(5%, 4%, 0); }
+  from { transform: translate3d(-5%, -4%, 0); }
+  to { transform: translate3d(6%, 5%, 0); }
 }
 
 .ambient-particles {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  z-index: 2;
+  z-index: 1035;
   pointer-events: none;
 }
 
@@ -949,9 +975,9 @@ body::before {
   position: absolute;
   left: var(--particle-x);
   bottom: -1.5rem;
-  color: rgba(197, 162, 83, 0.52);
-  font-size: var(--particle-size, 0.9rem);
-  animation: luxuryParticleRise var(--particle-time, 15s) linear var(--particle-delay, 0s) infinite;
+  color: rgba(166, 132, 56, 0.62);
+  font-size: var(--particle-size, 0.95rem);
+  animation: luxuryParticleRise var(--particle-time, 14s) linear var(--particle-delay, 0s) infinite;
 }
 
 .ambient-particles > :nth-child(1) { --particle-x: 4%; --particle-delay: -9s; }
