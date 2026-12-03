@@ -33,6 +33,9 @@ require_once __DIR__ . '/utils/Response.php';
 require_once __DIR__ . '/utils/Security.php';
 
 Env::load();
+if (!Env::bool('APP_DEBUG', false)) {
+    ini_set('display_errors', '0');
+}
 Cors::apply();
 Security::startSession();
 
