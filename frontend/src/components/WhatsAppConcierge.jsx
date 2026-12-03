@@ -39,7 +39,8 @@ export function WhatsAppGlyph({ size = 18, className = '' }) {
 }
 
 export default function WhatsAppConcierge() {
-  const { settings } = useStore();
+  const { siteConfig } = useStore();
+  const settings = siteConfig?.settings || {};
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
   const wrapRef = useRef(null);

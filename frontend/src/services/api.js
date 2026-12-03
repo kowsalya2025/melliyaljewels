@@ -37,9 +37,13 @@ export function formatINR(amount) {
 }
 
 export function buildWhatsAppUrl(whatsappNumber, message) {
-  const digits = String(whatsappNumber || '919840077889').replace(/\D/g, '');
+  const rawDigits = String(whatsappNumber || '')
+    .replace(/\D/g, '')
+    .replace(/^0+/, '');
+  const digits = rawDigits || '919840077889';
   const cleanNumber = digits.length === 10 ? `91${digits}` : digits;
-  return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
+  const text = message ? `?text=${encodeURIComponent(message)}` : '';
+  return `https://wa.me/${cleanNumber}${text}`;
 }
 
 export function formatPaymentMethodLabel(method) {

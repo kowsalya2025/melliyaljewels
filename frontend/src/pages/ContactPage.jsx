@@ -31,7 +31,10 @@ export default function ContactPage() {
     }
   };
 
-  const whatsappUrl = `https://wa.me/${(settings.whatsapp_number || '919840077889').replace(/\D/g, '')}`;
+  const whatsappUrl = buildWhatsAppUrl(
+    settings.whatsapp_number,
+    'Namaskaram MelliYal Boutique! I would like to enquire about your jewellery collection.'
+  );
 
   return (
     <div className="container py-4 py-lg-5">

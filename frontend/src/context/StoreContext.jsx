@@ -223,6 +223,7 @@ export function StoreProvider({ children }) {
     <StoreContext.Provider
       value={{
         siteConfig,
+        settings: siteConfig?.settings || {},
         categories,
         backendConnected,
         cart,
