@@ -12,6 +12,13 @@ export default function ProductCard({ product }) {
   const outOfStock = Number(product.stock_quantity) <= 0;
   const lowStock = !outOfStock && Number(product.stock_quantity) <= Number(product.low_stock_threshold || 5);
   const imgUrl = resolveMediaUrl(product.primary_image || product.images?.[0]?.image_url);
+  const altImage = product.images?.[1]?.image_url ? resolveMediaUrl(product.images[1].image_url) : '';
+
+  const handleDragStart = (e) => {
+    if (outOfStock || (product.variants && product.variants.length > 0)) return;
+    e.dataTransfer.setData('application/x-melliyal-product', String(product.id));
+    e.dataTransfer.effectAllowed = 'copy';
+  };
 
   const handleAddToCart = async (e) => {
     e.preventDefault();
@@ -28,15 +35,22 @@ export default function ProductCard({ product }) {
   };
 
   return (
-    <div className="product-card">
+    <div
+      className="product-card"
+      draggable={!outOfStock && !(product.variants && product.variants.length > 0)}
+      onDragStart={handleDragStart}
+    >
       <div className="product-img-wrapper">
-        <Link to={`/product/${product.slug || product.id}`} className="d-block w-100 h-100">
+        <Link to={`/product/${product.slug || product.id}`} className="d-block w-100 h-100 position-relative">
           {imgUrl ? (
             <img src={imgUrl} alt={product.name} loading="lazy" />
           ) : (
             <div className="w-100 h-100 d-flex align-items-center justify-content-center text-muted small">
               MelliYal Jewel
             </div>
+          )}
+          {altImage && altImage !== imgUrl && (
+            <img src={altImage} alt="" className="product-alternate" loading="lazy" />
           )}
         </Link>
 

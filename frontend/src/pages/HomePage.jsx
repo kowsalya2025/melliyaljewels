@@ -25,6 +25,9 @@ export default function HomePage() {
   const [featured, setFeatured] = useState([]);
   const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [tickerPaused, setTickerPaused] = useState(false);
+  const [reviewsPaused, setReviewsPaused] = useState(false);
+  const [storyFlipped, setStoryFlipped] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -68,7 +71,43 @@ export default function HomePage() {
 
   const promoBanner = siteConfig?.banners?.find((b) => b.placement === 'promo');
   const collectionBanner = siteConfig?.banners?.find((b) => b.placement === 'collection');
-  const testimonials = siteConfig?.testimonials || [];
+  const testimonials =
+    siteConfig?.testimonials?.length > 0
+      ? siteConfig.testimonials
+      : [
+          {
+            id: 't1',
+            customer_name: 'Priya Darshini',
+            location: 'Chennai, Tamil Nadu',
+            rating: 5,
+            comment:
+              'The Kemp Lakshmi bangles look identical to real antique gold! Packaging was so thoughtful and delivery took just two days.',
+          },
+          {
+            id: 't2',
+            customer_name: 'Ananya Sundar',
+            location: 'Madurai, Tamil Nadu',
+            rating: 5,
+            comment:
+              'Ordered the Madhuri Mugappu Chain for my sister’s engagement. Rich matte gold finish without looking overly flashy.',
+          },
+          {
+            id: 't3',
+            customer_name: 'Kavya Krishnan',
+            location: 'Coimbatore, Tamil Nadu',
+            rating: 5,
+            comment:
+              'Mayura Pearl Studs are feather-light and did not irritate my ears at all. My new go-to Indian imitation jewellery store!',
+          },
+          {
+            id: 't4',
+            customer_name: 'Meenakshi Iyer',
+            location: 'Bengaluru, Karnataka',
+            rating: 5,
+            comment:
+              'Loved the Nila Pearl Hair Clip and quick WhatsApp support for sizing help. Everything arrived safely in velvet pouches.',
+          },
+        ];
   const settings = siteConfig?.settings || {};
 
   const copyCoupon = (code) => {
@@ -141,6 +180,37 @@ export default function HomePage() {
           )}
         </div>
       </section>
+
+      {/* Infinite Boutique Marquee Ticker (VELORA-inspired) */}
+      <div className="hero-ticker" data-paused={tickerPaused} role="region" aria-label="MelliYal Boutique Highlights">
+        <div className="ticker-window">
+          <div className="ticker-track">
+            {[0, 1].map((copy) => (
+              <ul className="ticker-group" key={copy} aria-hidden={copy === 1 ? true : undefined}>
+                {[
+                  `Free Pan-India Shipping above ₹${settings.free_shipping_threshold || 999}`,
+                  'Handcrafted South Indian Kemp & Temple Bangles (Sizes 2.2 – 2.8)',
+                  'Order & Enquire Instantly via WhatsApp',
+                  'Skin-Friendly 22K-Inspired Micro Gold Craftsmanship',
+                ].map((phrase, idx) => (
+                  <li key={idx}>
+                    <span>{phrase}</span>
+                    <span className="ticker-star" aria-hidden="true">✦</span>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+        <button
+          type="button"
+          className="ticker-toggle"
+          aria-label={tickerPaused ? 'Play ticker' : 'Pause ticker'}
+          onClick={() => setTickerPaused((v) => !v)}
+        >
+          {tickerPaused ? '▶' : '⏸'}
+        </button>
+      </div>
 
       {/* 8. Shop by Category */}
       <section className="py-5">
@@ -433,21 +503,99 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 15. Customer Testimonials */}
-      <section className="py-5 bg-white border-top border-bottom">
+      {/* 14B. 3D Flip Craftsmanship Story Spotlight (VELORA-inspired) */}
+      <section className="py-5 soft-beige-band">
         <div className="container">
-          <Reveal className="text-center mb-4">
-            <span className="section-eyebrow">CHERISHED WORDS</span>
-            <h2 className="section-title">Customer Testimonials</h2>
-            <div className="gold-divider" />
+          <div className="row g-4 g-lg-5 align-items-center">
+            <div className="col-lg-5">
+              <Reveal direction="left">
+                <div className="story-flip-wrap">
+                  <button
+                    type="button"
+                    className="story-flip-btn"
+                    aria-pressed={storyFlipped}
+                    aria-label="Flip boutique story card"
+                    onClick={() => setStoryFlipped((v) => !v)}
+                  >
+                    <span className="story-flip-inner">
+                      <span className="story-flip-face">
+                        <img
+                          src={heroBanner.image_url ? resolveMediaUrl(heroBanner.image_url) : heroFallbackImg}
+                          alt="MelliYal Heritage Craft"
+                          onError={(e) => {
+                            if (e.currentTarget.src !== heroFallbackImg) e.currentTarget.src = heroFallbackImg;
+                          }}
+                        />
+                        <span className="story-flip-badge">Tap to Flip Collection ↻</span>
+                      </span>
+                      <span className="story-flip-face story-flip-back">
+                        <img
+                          src={promoBanner?.image_url ? resolveMediaUrl(promoBanner.image_url) : promoFallbackImg}
+                          alt="Bridal Kemp Bangles Edit"
+                          onError={(e) => {
+                            if (e.currentTarget.src !== promoFallbackImg) e.currentTarget.src = promoFallbackImg;
+                          }}
+                        />
+                        <span className="story-flip-badge">Back to Atelier ↶</span>
+                      </span>
+                    </span>
+                  </button>
+                </div>
+              </Reveal>
+            </div>
+            <div className="col-lg-7">
+              <Reveal direction="right" delay={90}>
+                <span className="section-eyebrow">HERITAGE & ARTISTRY • மெல்லியல்</span>
+                <h2 className="section-title mb-3">
+                  {settings.about_title || 'Crafted for the Grace Within You'}
+                </h2>
+                <p className="text-muted mb-4" style={{ lineHeight: 1.75 }}>
+                  {settings.about_content ||
+                    'Celebrated South Indian artistry through handpicked imitation bangles, temple studs, mugappu chains, and bridal hair adornments — crafted with skin-friendly alloys and luminous 22K-inspired finishes.'}
+                </p>
+                <div className="d-flex flex-wrap gap-2">
+                  <Link to="/about" className="btn btn-brown px-4">
+                    Read Our Story
+                  </Link>
+                  <Link to="/shop" className="btn btn-gold px-4">
+                    Browse All Jewels
+                  </Link>
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 15. Customer Testimonials Marquee (VELORA-inspired) */}
+      <section className="py-5 bg-white border-top border-bottom review-marquee-section" data-paused={reviewsPaused}>
+        <div className="container">
+          <Reveal className="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+            <div>
+              <span className="section-eyebrow">CHERISHED WORDS</span>
+              <h2 className="section-title mb-0">Customer Testimonials</h2>
+            </div>
+            {testimonials.length > 1 && (
+              <button
+                type="button"
+                className="ticker-toggle"
+                aria-label={reviewsPaused ? 'Play testimonials' : 'Pause testimonials'}
+                onClick={() => setReviewsPaused((v) => !v)}
+              >
+                {reviewsPaused ? '▶' : '⏸'}
+              </button>
+            )}
           </Reveal>
-          <div className="row g-3 g-md-4">
-            {testimonials.map((rev, idx) => (
-              <div key={rev.id} className="col-md-6 col-lg-3">
-                <Reveal delay={idx * 85} className="h-100">
-                  <div className="boutique-panel p-4 h-100 d-flex flex-column justify-content-between" style={{ backgroundColor: 'var(--my-ivory)' }}>
+        </div>
+
+        <div className="review-marquee-wrap">
+          <div className={testimonials.length > 1 ? 'review-marquee-track' : 'container d-flex flex-wrap gap-3'}>
+            {(testimonials.length > 1 ? [0, 1] : [0]).map((copy) => (
+              <div key={copy} className="review-marquee-group" aria-hidden={copy === 1 ? true : undefined}>
+                {testimonials.map((rev) => (
+                  <article key={`${copy}-${rev.id}`} className="review-marquee-card">
                     <div>
-                      <div className="d-flex gap-1 mb-2" style={{ color: 'var(--my-gold)' }}>
+                      <div className="review-stars-sweep mb-2" style={{ color: 'var(--my-gold)' }}>
                         {Array.from({ length: Number(rev.rating || 5) }).map((_, i) => (
                           <Star key={i} size={14} fill="currentColor" />
                         ))}
@@ -463,8 +611,8 @@ export default function HomePage() {
                         </div>
                       </div>
                     </div>
-                  </div>
-                </Reveal>
+                  </article>
+                ))}
               </div>
             ))}
           </div>

@@ -569,57 +569,143 @@ a {
   margin: 0.75rem auto 1.25rem;
 }
 
-/* Category Cards */
+/* Category Cards with Conic Gold Glint & Diagonal Light Sweep */
+@property --glint-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 25deg;
+}
+
 .category-card {
+  position: relative;
+  isolation: isolate;
   background-color: var(--my-white);
   border: 1px solid var(--my-border);
   border-radius: var(--radius-md);
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.3s ease;
   box-shadow: var(--shadow-card);
   height: 100%;
 }
 
+.category-card::after {
+  content: '';
+  position: absolute;
+  inset: 0.32rem;
+  z-index: 2;
+  padding: 2px;
+  border-radius: calc(var(--radius-md) - 4px);
+  background: conic-gradient(
+    from var(--glint-angle),
+    rgba(197, 162, 83, 0.15) 0%,
+    #fff6db 10%,
+    #c5a253 18%,
+    rgba(255, 242, 202, 0.12) 28%,
+    rgba(255, 242, 202, 0.12) 55%,
+    #dfC686 64%,
+    rgba(197, 162, 83, 0.15) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
 .category-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-6px);
   box-shadow: var(--shadow-hover);
   border-color: var(--my-gold);
 }
 
+.category-card:hover::after {
+  opacity: 0.95;
+  animation: conicGlintSpin 1.4s ease-out both;
+}
+
+@keyframes conicGlintSpin {
+  to { --glint-angle: 385deg; }
+}
+
 .category-img-box {
+  position: relative;
   aspect-ratio: 1 / 1;
   overflow: hidden;
   background-color: var(--my-ivory);
+}
+
+.category-img-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, transparent 28%, rgba(255, 248, 224, 0.55) 50%, transparent 72%);
+  transform: translateX(-115%);
+  pointer-events: none;
+}
+
+.category-card:hover .category-img-box::after {
+  animation: diagonalGlintSweep 0.9s cubic-bezier(0.25, 0.6, 0.35, 1) both;
+}
+
+@keyframes diagonalGlintSweep {
+  to { transform: translateX(115%); }
 }
 
 .category-img-box img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.45s ease;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .category-card:hover .category-img-box img {
-  transform: scale(1.06);
+  transform: scale(1.07);
 }
 
-/* Product Cards */
+/* Product Cards with Corner Border Trace & Alternate Photo Clip-Path Reveal */
 .product-card {
+  position: relative;
   background-color: var(--my-white);
   border: 1px solid var(--my-border);
   border-radius: var(--radius-md);
   overflow: hidden;
-  transition: all 0.28s ease;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.28s ease;
   box-shadow: var(--shadow-card);
   height: 100%;
   display: flex;
   flex-direction: column;
 }
 
-.product-card:hover {
-  transform: translateY(-4px);
+.product-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(145deg, #e1b26d, #f8e5bb 32%, #c5a253 68%, #49351f);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  clip-path: polygon(0 0, 22% 0, 0 24%, 0 24%);
+  opacity: 0;
+  pointer-events: none;
+  transition: clip-path 0.55s cubic-bezier(0.2, 0.65, 0.3, 1), opacity 0.3s ease;
+}
+
+.product-card:hover,
+.product-card:focus-within {
+  transform: translateY(-6px);
   box-shadow: var(--shadow-hover);
-  border-color: var(--my-gold);
+}
+
+.product-card:hover::after,
+.product-card:focus-within::after {
+  opacity: 1;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
 }
 
 .product-img-wrapper {
@@ -628,6 +714,19 @@ a {
   overflow: hidden;
   background-color: var(--my-ivory);
   border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.product-img-wrapper .product-alternate {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  clip-path: polygon(0 0, 0 0, 0 0, 0 100%);
+  transition: clip-path 0.65s cubic-bezier(0.25, 0.65, 0.28, 1), opacity 0.28s ease, transform 0.5s ease;
+}
+
+.product-card:hover .product-img-wrapper .product-alternate {
+  opacity: 1;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
 }
 
 .product-img-wrapper img {
@@ -812,5 +911,427 @@ a {
     width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
+  }
+}
+
+/* ============================================================================
+   VELORA-INSPIRED HIGH-CRAFT ANIMATIONS, TICKER, CART DRAWER & POPUPS
+   ============================================================================ */
+
+/* Ambient Champagne Gold Drift & Subtle Sparkles */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -12%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 16% 36%, rgba(197, 162, 83, 0.14) 0%, transparent 42%),
+    radial-gradient(ellipse at 82% 24%, rgba(223, 198, 134, 0.16) 0%, transparent 38%),
+    radial-gradient(ellipse at 60% 88%, rgba(166, 132, 56, 0.11) 0%, transparent 44%);
+  animation: luxuryBgDrift 12s ease-in-out infinite alternate;
+}
+
+@keyframes luxuryBgDrift {
+  from { transform: translate3d(-4%, -3%, 0); }
+  to { transform: translate3d(5%, 4%, 0); }
+}
+
+.ambient-particles {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ambient-particles > span {
+  position: absolute;
+  left: var(--particle-x);
+  bottom: -1.5rem;
+  color: rgba(197, 162, 83, 0.52);
+  font-size: var(--particle-size, 0.9rem);
+  animation: luxuryParticleRise var(--particle-time, 15s) linear var(--particle-delay, 0s) infinite;
+}
+
+.ambient-particles > :nth-child(1) { --particle-x: 4%; --particle-delay: -9s; }
+.ambient-particles > :nth-child(2) { --particle-x: 11%; --particle-delay: -5s; --particle-size: 1.15rem; }
+.ambient-particles > :nth-child(3) { --particle-x: 22%; --particle-delay: -12s; --particle-time: 18s; }
+.ambient-particles > :nth-child(4) { --particle-x: 82%; --particle-delay: -8s; --particle-time: 16s; }
+.ambient-particles > :nth-child(5) { --particle-x: 91%; --particle-delay: -4s; --particle-size: 1.1rem; }
+.ambient-particles > :nth-child(6) { --particle-x: 96%; --particle-delay: -11s; }
+
+@keyframes luxuryParticleRise {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  15%, 85% { opacity: 0.72; }
+  50% { transform: translate3d(0.75rem, -55vh, 0) rotate(90deg); }
+  100% { transform: translate3d(0.2rem, -108vh, 0) rotate(180deg); opacity: 0; }
+}
+
+/* Header Icon Sparkle Burst */
+.header-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.header-sparkles > i {
+  position: absolute;
+  right: var(--sparkle-pos, 0.3rem);
+  bottom: 0.35rem;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8dc, #c5a253);
+  box-shadow: 0 0 6px rgba(197, 162, 83, 0.85);
+  opacity: 0;
+}
+
+.header-sparkles > i:nth-child(1) { --sparkle-pos: 0.25rem; --sparkle-drift: 0.55rem; }
+.header-sparkles > i:nth-child(2) { --sparkle-pos: 0.75rem; --sparkle-delay: 80ms; --sparkle-drift: -0.25rem; }
+.header-sparkles > i:nth-child(3) { --sparkle-pos: 1.25rem; --sparkle-delay: 150ms; --sparkle-drift: -0.65rem; }
+.header-sparkles > i:nth-child(4) { --sparkle-pos: 0.5rem; --sparkle-delay: 210ms; --sparkle-drift: 0.35rem; }
+
+@media (hover: hover) {
+  .icon-btn-boutique:hover .header-sparkles > i {
+    animation: headerSparkleBurst 0.85s ease-out var(--sparkle-delay, 0ms);
+  }
+}
+
+@keyframes headerSparkleBurst {
+  0% { transform: translate(0, 0) scale(0.45); opacity: 0; }
+  25% { opacity: 1; }
+  80% { transform: translate(var(--sparkle-drift), -1.45rem) scale(1); opacity: 0.9; }
+  100% { transform: translate(var(--sparkle-drift), -1.85rem) scale(1.8); opacity: 0; }
+}
+
+/* Infinite Hero Marquee Ticker */
+.hero-ticker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem 0.45rem 0;
+  background-color: var(--my-beige-soft);
+  border-bottom: 1px solid var(--my-border);
+  color: var(--my-brown);
+}
+
+.ticker-window {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  animation: heroTickerScroll 34s linear infinite;
+}
+
+.hero-ticker[data-paused="true"] .ticker-track {
+  animation-play-state: paused;
+}
+
+.ticker-group {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: space-around;
+  margin: 0;
+  padding: 0.3rem 0;
+  list-style: none;
+}
+
+.ticker-group li {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 2vw, 2.4rem);
+  padding-inline-start: clamp(0.9rem, 2vw, 2.4rem);
+  white-space: nowrap;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.ticker-star {
+  color: var(--my-gold-dark);
+}
+
+.ticker-toggle {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--my-border);
+  background: var(--my-white);
+  color: var(--my-brown);
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+@keyframes heroTickerScroll {
+  to { transform: translateX(-50%); }
+}
+
+/* 3D Flip Craftsmanship Story Card */
+.story-flip-wrap {
+  position: relative;
+  padding: 0.4rem;
+  border: 1px solid var(--my-gold);
+  border-radius: 1.25rem;
+  background: var(--my-white);
+  box-shadow: var(--shadow-soft);
+}
+
+.story-flip-btn {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 0.95rem;
+  background: transparent;
+  perspective: 1200px;
+  cursor: pointer;
+}
+
+.story-flip-inner {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.28, 0.68, 0.28, 1);
+}
+
+.story-flip-btn[aria-pressed="true"] .story-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.story-flip-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  backface-visibility: hidden;
+}
+
+.story-flip-back {
+  transform: rotateY(180deg);
+}
+
+.story-flip-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.story-flip-badge {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(73, 53, 31, 0.9);
+  border: 1px solid var(--my-gold);
+  color: var(--my-ivory);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+/* Pauseable Infinite Testimonial Marquee with Folded Gold Corner */
+.review-marquee-wrap {
+  overflow: hidden;
+  padding: 0.35rem 0 0.65rem;
+}
+
+.review-marquee-track {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  animation: heroTickerScroll 48s linear infinite;
+}
+
+.review-marquee-section[data-paused="true"] .review-marquee-track,
+.review-marquee-wrap:hover .review-marquee-track {
+  animation-play-state: paused;
+}
+
+.review-marquee-group {
+  display: flex;
+  gap: 1.25rem;
+  padding-inline-end: 1.25rem;
+}
+
+.review-marquee-card {
+  position: relative;
+  width: clamp(16.5rem, 28vw, 23rem);
+  flex-shrink: 0;
+  background: var(--my-ivory);
+  border: 1px solid var(--my-border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.review-marquee-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-top-right-radius: calc(var(--radius-md) - 2px);
+  background: linear-gradient(45deg, transparent 49%, rgba(197, 162, 83, 0.25) 50%, #f2e4c9 78%);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.25, 1);
+  transform-origin: top right;
+  pointer-events: none;
+}
+
+.review-marquee-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+.review-marquee-card:hover::after {
+  transform: scale(1.25);
+}
+
+.review-stars-sweep {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  padding-bottom: 4px;
+}
+
+.review-stars-sweep::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--my-gold-dark), transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.42s ease-out;
+}
+
+.review-marquee-card:hover .review-stars-sweep::after {
+  transform: scaleX(1);
+}
+
+/* Right Slide-In Cart Drawer & Floating Frosted Mini-Basket */
+.cart-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(34, 24, 14, 0.52);
+  backdrop-filter: blur(4px);
+  z-index: 1070;
+  animation: fadeBackdropIn 0.25s ease both;
+}
+
+.cart-drawer-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(92vw, 420px);
+  background: var(--my-ivory);
+  border-left: 1px solid var(--my-border);
+  box-shadow: -16px 0 42px rgba(34, 24, 14, 0.22);
+  z-index: 1075;
+  display: flex;
+  flex-direction: column;
+  animation: cartDrawerSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cartDrawerSlideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.floating-basket-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(92vw, 460px);
+  padding: 0.55rem 0.85rem;
+  background: rgba(255, 253, 248, 0.84);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  border: 1px solid var(--my-gold);
+  border-radius: 1rem;
+  box-shadow: 0 10px 30px rgba(73, 53, 31, 0.18);
+  z-index: 1045;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  animation: modalLuxuryPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.floating-basket-bar.drop-active {
+  background: rgba(233, 221, 200, 0.95);
+  transform: translateX(-50%) scale(1.03);
+  border-color: var(--my-brown);
+}
+
+@media (max-width: 575px) {
+  .floating-basket-bar {
+    bottom: 4.1rem;
+    padding: 0.48rem 0.72rem;
+  }
+}
+
+/* Order Tracking Road Progress */
+.tracking-road {
+  position: relative;
+  height: 5px;
+  margin: 2.35rem 0 1.25rem;
+  background: var(--my-border);
+  border-radius: 999px;
+}
+
+.tracking-road-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--my-brown), var(--my-gold));
+  transition: width 0.85s cubic-bezier(0.25, 0.65, 0.3, 1);
+}
+
+.tracking-courier-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -58%);
+  width: 38px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--my-brown);
+  color: var(--my-ivory);
+  border: 1px solid var(--my-gold);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(73, 53, 31, 0.25);
+  transition: left 0.85s cubic-bezier(0.25, 0.65, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .ambient-particles,
+  .ticker-track,
+  .review-marquee-track,
+  .cart-drawer-panel,
+  .floating-basket-bar {
+    animation: none !important;
+    transition: none !important;
   }
 }

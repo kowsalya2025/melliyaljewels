@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { Heart, LogOut, MapPin, Package, Plus, Trash2, User } from 'lucide-react';
+import { Heart, LogOut, MapPin, Package, Plus, Trash2, Truck, User } from 'lucide-react';
 import api, { formatINR, formatPaymentMethodLabel, resolveMediaUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
@@ -240,24 +240,38 @@ export default function CustomerAccountPage() {
                     </button>
                   </div>
 
-                  {/* Order Tracking Bar */}
+                  {/* Animated Order Tracking Road */}
                   {!['Cancelled', 'Returned'].includes(selectedOrder.order_status) ? (
-                    <div className="d-flex flex-wrap gap-2 mb-4">
-                      {TRACKING_STEPS.map((step, i) => {
-                        const currentIdx = TRACKING_STEPS.indexOf(selectedOrder.order_status);
-                        const done = i <= currentIdx;
+                    <div className="mb-4">
+                      {(() => {
+                        const currentIdx = Math.max(0, TRACKING_STEPS.indexOf(selectedOrder.order_status));
+                        const pct = Math.round((currentIdx / (TRACKING_STEPS.length - 1)) * 100);
                         return (
-                          <div
-                            key={step}
-                            className={`px-3 py-1 rounded-pill small fw-semibold border ${
-                              done ? 'text-white' : 'bg-white text-muted'
-                            }`}
-                            style={done ? { backgroundColor: 'var(--my-gold-dark)' } : {}}
-                          >
-                            {i + 1}. {step}
+                          <div className="tracking-road">
+                            <div className="tracking-road-fill" style={{ width: `${pct}%` }} />
+                            <div className="tracking-courier-marker" style={{ left: `${pct}%` }}>
+                              <Truck size={16} />
+                            </div>
                           </div>
                         );
-                      })}
+                      })()}
+                      <div className="d-flex flex-wrap gap-2">
+                        {TRACKING_STEPS.map((step, i) => {
+                          const currentIdx = TRACKING_STEPS.indexOf(selectedOrder.order_status);
+                          const done = i <= currentIdx;
+                          return (
+                            <div
+                              key={step}
+                              className={`px-3 py-1 rounded-pill small fw-semibold border ${
+                                done ? 'text-white' : 'bg-white text-muted'
+                              }`}
+                              style={done ? { backgroundColor: 'var(--my-gold-dark)' } : {}}
+                            >
+                              {i + 1}. {step}
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   ) : (
                     <div className="alert alert-danger py-2 small mb-3">

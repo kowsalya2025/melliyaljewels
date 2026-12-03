@@ -16,11 +16,33 @@ import {
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 import QuickViewModal from '../components/QuickViewModal';
+import CartDrawer from '../components/CartDrawer';
 import { useStore } from '../context/StoreContext';
-import api, { buildWhatsAppUrl } from '../services/api';
+import api, { buildWhatsAppUrl, formatINR } from '../services/api';
+
+function HeaderSparkles() {
+  return (
+    <span className="header-sparkles" aria-hidden="true">
+      <i />
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+}
 
 export default function StoreLayout() {
-  const { siteConfig, categories, cart, wishlistIds, customer, showToast } = useStore();
+  const {
+    siteConfig,
+    categories,
+    cart,
+    wishlistIds,
+    customer,
+    setCartDrawerOpen,
+    addToCart,
+    showToast,
+  } = useStore();
+  const [basketDragOver, setBasketDragOver] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
@@ -62,6 +84,16 @@ export default function StoreLayout() {
 
   return (
     <div className="d-flex flex-column min-vh-100">
+      {/* Ambient Floating Gold Sparkles */}
+      <div className="ambient-particles no-print" aria-hidden="true">
+        <span>✦</span>
+        <span>✦</span>
+        <span>✦</span>
+        <span>✦</span>
+        <span>✦</span>
+        <span>✦</span>
+      </div>
+
       {/* 1. Announcement Bar */}
       {settings.announcement_active !== '0' && settings.announcement_text && (
         <div className="announcement-bar">
@@ -153,6 +185,7 @@ export default function StoreLayout() {
                 title={customer ? `Hi, ${customer.full_name}` : 'Account / Login'}
               >
                 <User size={16} />
+                <HeaderSparkles />
               </Link>
 
               <Link
@@ -161,13 +194,21 @@ export default function StoreLayout() {
                 title="Wishlist"
               >
                 <Heart size={16} />
+                <HeaderSparkles />
                 {wishlistIds.length > 0 && <span className="badge-count">{wishlistIds.length}</span>}
               </Link>
 
-              <Link to="/cart" className="icon-btn-boutique" title="Shopping Bag">
+              <button
+                type="button"
+                className="icon-btn-boutique"
+                title="Open Shopping Bag"
+                aria-label="Open Shopping Bag"
+                onClick={() => setCartDrawerOpen(true)}
+              >
                 <ShoppingBag size={16} />
+                <HeaderSparkles />
                 {cart.item_count > 0 && <span className="badge-count">{cart.item_count}</span>}
-              </Link>
+              </button>
             </div>
           </div>
 
@@ -405,6 +446,62 @@ export default function StoreLayout() {
       </footer>
 
       <QuickViewModal />
+      <CartDrawer />
+
+      {/* Floating Frosted Mini-Basket Bar (Drag-and-Drop enabled, inspired by VELORA) */}
+      {cart.item_count > 0 &&
+        !['/cart', '/checkout'].includes(location.pathname) && (
+          <div
+            className={`floating-basket-bar no-print ${basketDragOver ? 'drop-active' : ''}`}
+            onDragOver={(e) => {
+              if (!e.dataTransfer.types.includes('application/x-melliyal-product')) return;
+              e.preventDefault();
+              e.dataTransfer.dropEffect = 'copy';
+              setBasketDragOver(true);
+            }}
+            onDragLeave={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setBasketDragOver(false);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              setBasketDragOver(false);
+              const pid = Number(e.dataTransfer.getData('application/x-melliyal-product'));
+              if (pid > 0) addToCart(pid, 1, null, true);
+            }}
+          >
+            <div className="d-flex align-items-center gap-2 min-w-0">
+              <div
+                className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  backgroundColor: 'var(--my-beige-soft)',
+                  color: 'var(--my-brown)',
+                  border: '1px solid var(--my-gold)',
+                }}
+              >
+                <ShoppingBag size={16} />
+              </div>
+              <div className="lh-sm min-w-0">
+                <div className="small fw-bold text-truncate">
+                  {cart.item_count} {cart.item_count === 1 ? 'Jewel' : 'Jewels'} in Bag
+                </div>
+                <div className="text-muted" style={{ fontSize: '0.74rem' }}>
+                  Subtotal: <strong>{formatINR(cart.subtotal)}</strong>
+                </div>
+              </div>
+            </div>
+            <div className="d-flex align-items-center gap-2 flex-shrink-0">
+              <button
+                type="button"
+                className="btn btn-gold btn-sm px-3"
+                onClick={() => setCartDrawerOpen(true)}
+              >
+                Open Bag
+              </button>
+            </div>
+          </div>
+        )}
 
       {/* Floating WhatsApp Enquiry Button */}
       <a

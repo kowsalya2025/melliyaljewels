@@ -37,6 +37,7 @@ export function StoreProvider({ children }) {
   const [admin, setAdmin] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [toasts, setToasts] = useState([]);
 
   const showToast = useCallback((message, type = 'success') => {
@@ -126,7 +127,7 @@ export function StoreProvider({ children }) {
     refreshSessions();
   }, [refreshSiteConfig, refreshCategories, refreshCart, refreshSessions]);
 
-  const addToCart = async (productId, quantity = 1, variantId = null) => {
+  const addToCart = async (productId, quantity = 1, variantId = null, openDrawer = true) => {
     try {
       const res = await api.post('/api/cart', {
         product_id: productId,
@@ -136,6 +137,9 @@ export function StoreProvider({ children }) {
       if (res.data?.data) {
         if (res.data.data.cart_session) setCartSessionToken(res.data.data.cart_session);
         setCart(res.data.data);
+      }
+      if (openDrawer) {
+        setCartDrawerOpen(true);
       }
       showToast(res.data?.message || 'Added to shopping bag');
       return true;
@@ -219,6 +223,8 @@ export function StoreProvider({ children }) {
         authReady,
         quickViewProduct,
         setQuickViewProduct,
+        cartDrawerOpen,
+        setCartDrawerOpen,
         setCustomer,
         setAdmin,
         refreshSiteConfig,
