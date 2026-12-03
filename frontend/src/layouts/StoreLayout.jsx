@@ -44,6 +44,8 @@ export default function StoreLayout() {
     showToast,
   } = useStore();
   const [basketDragOver, setBasketDragOver] = useState(false);
+  const [clickedNavKey, setClickedNavKey] = useState('');
+  const [routeKey, setRouteKey] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
@@ -58,6 +60,26 @@ export default function StoreLayout() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    setRouteKey((k) => k + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [location.pathname, location.search]);
+
+  const handleNavClick = (key) => {
+    setClickedNavKey(key);
+    window.setTimeout(() => setClickedNavKey((prev) => (prev === key ? '' : prev)), 550);
+  };
+
+  const isNavItemActive = (path, catSlug = null) => {
+    if (catSlug) {
+      return location.pathname === '/shop' && location.search === `?category=${catSlug}`;
+    }
+    if (path === '/shop') {
+      return location.pathname === '/shop' && !location.search.includes('category=');
+    }
+    return location.pathname === path;
+  };
 
   const settings = siteConfig?.settings || {};
 
@@ -85,6 +107,9 @@ export default function StoreLayout() {
 
   return (
     <div className="d-flex flex-column min-vh-100">
+      {/* Top Jewel Route Progress Bar on Every Navigation */}
+      <div key={`progress-${routeKey}`} className="route-progress-bar no-print" />
+
       {/* Ambient Floating Colorful Jewel Particles (Gold, Ruby Kemp, Emerald, Pearl) */}
       <div className="ambient-particles no-print" aria-hidden="true">
         <span className="gem-gold">✦</span>
@@ -127,27 +152,49 @@ export default function StoreLayout() {
 
             {/* Desktop Navigation */}
             <nav className="d-none d-lg-flex align-items-center gap-1">
-              <NavLink to="/" end className="nav-link-boutique">
+              <Link
+                to="/"
+                onClick={() => handleNavClick('home')}
+                className={`nav-link-boutique ${isNavItemActive('/') ? 'active' : ''} ${clickedNavKey === 'home' ? 'nav-clicked' : ''}`}
+              >
                 Home
-              </NavLink>
-              <NavLink to="/shop" className="nav-link-boutique">
+                <HeaderSparkles />
+              </Link>
+              <Link
+                to="/shop"
+                onClick={() => handleNavClick('shop')}
+                className={`nav-link-boutique ${isNavItemActive('/shop') ? 'active' : ''} ${clickedNavKey === 'shop' ? 'nav-clicked' : ''}`}
+              >
                 All Jewels
-              </NavLink>
+                <HeaderSparkles />
+              </Link>
               {categories.slice(0, 4).map((cat) => (
-                <NavLink
+                <Link
                   key={cat.id}
                   to={`/shop?category=${cat.slug}`}
-                  className="nav-link-boutique"
+                  onClick={() => handleNavClick(cat.slug)}
+                  className={`nav-link-boutique ${isNavItemActive('/shop', cat.slug) ? 'active' : ''} ${clickedNavKey === cat.slug ? 'nav-clicked' : ''}`}
                 >
                   {cat.name}
-                </NavLink>
+                  <HeaderSparkles />
+                </Link>
               ))}
-              <NavLink to="/about" className="nav-link-boutique">
+              <Link
+                to="/about"
+                onClick={() => handleNavClick('about')}
+                className={`nav-link-boutique ${isNavItemActive('/about') ? 'active' : ''} ${clickedNavKey === 'about' ? 'nav-clicked' : ''}`}
+              >
                 Our Story
-              </NavLink>
-              <NavLink to="/contact" className="nav-link-boutique">
+                <HeaderSparkles />
+              </Link>
+              <Link
+                to="/contact"
+                onClick={() => handleNavClick('contact')}
+                className={`nav-link-boutique ${isNavItemActive('/contact') ? 'active' : ''} ${clickedNavKey === 'contact' ? 'nav-clicked' : ''}`}
+              >
                 Contact
-              </NavLink>
+                <HeaderSparkles />
+              </Link>
             </nav>
 
             {/* Search + Icons */}
@@ -337,7 +384,7 @@ export default function StoreLayout() {
 
       {/* Main Content */}
       <main className="flex-grow-1">
-        <div key={location.pathname} className="page-transition-wrap">
+        <div key={location.pathname + location.search} className="page-transition-wrap">
           <Outlet />
         </div>
       </main>

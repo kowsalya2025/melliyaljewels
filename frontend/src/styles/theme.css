@@ -169,10 +169,77 @@ a {
   font-size: 0.88rem;
   font-weight: 500;
   color: var(--my-brown);
-  padding: 0.45rem 0.65rem;
+  padding: 0.45rem 0.72rem;
+  border-radius: 999px;
   white-space: nowrap;
   position: relative;
-  transition: color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.25s ease, background-color 0.25s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link-boutique::after {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.18rem;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #C5A253, #B5344A, #2E7D5B);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link-boutique:hover,
+.nav-link-boutique.active {
+  color: var(--my-brown);
+  background-color: rgba(233, 221, 200, 0.55);
+}
+
+.nav-link-boutique.active {
+  font-weight: 700;
+  color: var(--my-gold-dark);
+}
+
+.nav-link-boutique:hover::after,
+.nav-link-boutique.active::after {
+  transform: scaleX(1);
+}
+
+.nav-link-boutique:active {
+  transform: scale(0.92);
+}
+
+.nav-link-boutique.nav-clicked {
+  animation: navLinkBurst 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes navLinkBurst {
+  0% { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(197, 162, 83, 0.65); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(181, 52, 74, 0.15); }
+  100% { transform: scale(1); box-shadow: 0 0 0 12px rgba(46, 125, 91, 0); }
+}
+
+/* Top Route Progress Sweep on Navigation */
+.route-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3.5px;
+  width: 100%;
+  z-index: 2000;
+  pointer-events: none;
+  background: linear-gradient(90deg, #C5A253, #B5344A, #2E7D5B, #DFC686);
+  transform-origin: left center;
+  animation: routeSweep 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes routeSweep {
+  0% { transform: scaleX(0); opacity: 1; }
+  75% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
 }
 
 .brand-logo-img {
@@ -494,16 +561,16 @@ a {
 @keyframes pageCrossFade {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(18px) scale(0.99);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 .page-transition-wrap {
-  animation: pageCrossFade 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageCrossFade 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes modalLuxuryPop {
@@ -1117,9 +1184,14 @@ body::before {
 .header-sparkles > i:nth-child(4) { --sparkle-pos: 0.5rem; --sparkle-delay: 210ms; --sparkle-drift: 0.35rem; }
 
 @media (hover: hover) {
-  .icon-btn-boutique:hover .header-sparkles > i {
+  .icon-btn-boutique:hover .header-sparkles > i,
+  .nav-link-boutique:hover .header-sparkles > i {
     animation: headerSparkleBurst 0.85s ease-out var(--sparkle-delay, 0ms);
   }
+}
+
+.nav-link-boutique.nav-clicked .header-sparkles > i {
+  animation: headerSparkleBurst 0.75s ease-out var(--sparkle-delay, 0ms);
 }
 
 @keyframes headerSparkleBurst {
