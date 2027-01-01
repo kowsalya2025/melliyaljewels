@@ -154,7 +154,11 @@ final class ContentController
 
         $imageUrl = Validator::cleanString($input['image_url'] ?? '', 500);
         if (!empty($_FILES['image']['name'])) {
-            $imageUrl = FileUpload::uploadImage($_FILES['image'], 'banners');
+            try {
+                $imageUrl = FileUpload::uploadImage($_FILES['image'], 'banners');
+            } catch (RuntimeException $e) {
+                Response::error($e->getMessage(), 422);
+            }
         }
 
         $pdo = Database::getConnection();

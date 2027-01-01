@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Save, Trash2 } from 'lucide-react';
-import api, { resolveMediaUrl } from '../services/api';
+import api, { compressImageForUpload, resolveMediaUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 
 export default function AdminContent() {
@@ -67,7 +67,10 @@ export default function AdminContent() {
       fd.append('sort_order', String(bannerForm.sort_order));
       fd.append('is_active', bannerForm.is_active ? '1' : '0');
       if (bannerForm.image_url) fd.append('image_url', bannerForm.image_url);
-      if (bannerFile) fd.append('image', bannerFile);
+      if (bannerFile) {
+        const preparedBanner = await compressImageForUpload(bannerFile);
+        fd.append('image', preparedBanner);
+      }
 
       await api.post('/api/admin/banners', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },

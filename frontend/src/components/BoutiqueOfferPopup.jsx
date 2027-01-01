@@ -27,7 +27,7 @@ export default function BoutiqueOfferPopup() {
   const settings = siteConfig?.settings || {};
   const waUrl = buildWhatsAppUrl(
     settings.whatsapp_number,
-    'Namaskaram MelliYal Boutique! I saw your festive offer and would like to enquire about your jewellery collection.'
+    'Namaskaram MelliYaal Boutique! I saw your festive offer and would like to enquire about your jewellery collection.'
   );
 
   const copyCode = () => {
@@ -67,7 +67,7 @@ export default function BoutiqueOfferPopup() {
             </div>
 
             <span className="section-eyebrow d-inline-flex align-items-center gap-1">
-              <Sparkles size={13} /> WELCOME TO MELLIYAL BOUTIQUE
+              <Sparkles size={13} /> WELCOME TO MELLIYAAL BOUTIQUE
             </span>
             <h3 className="font-serif-luxury fw-bold mb-2">
               Handcrafted South Indian Elegance

@@ -302,11 +302,11 @@ export default function CheckoutPage() {
                   />
                 </div>
                 <div className="col-12">
-                  <label className="form-label small fw-semibold">Email Address *</label>
+                  <label className="form-label small fw-semibold">Email Address (Optional)</label>
                   <input
                     type="email"
-                    required
                     className="form-control"
+                    placeholder="Optional — only if you want email updates"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                   />

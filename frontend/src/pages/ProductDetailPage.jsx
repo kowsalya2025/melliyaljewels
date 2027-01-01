@@ -182,21 +182,30 @@ export default function ProductDetailPage() {
 
             <h1 className="font-serif-luxury fw-bold mb-2">{product.name}</h1>
 
-            <div className="d-flex align-items-baseline gap-3 mb-3">
-              <span className="fs-2 fw-bold" style={{ color: 'var(--my-brown)' }}>
-                {formatINR(finalPrice)}
-              </span>
-              {product.original_price && Number(product.original_price) > finalPrice && (
-                <span className="fs-5 text-muted text-decoration-line-through">
-                  {formatINR(product.original_price)}
-                </span>
-              )}
-              {Number(product.discount_percent) > 0 && (
-                <span className="badge bg-success-subtle text-success px-2 py-1">
-                  {Math.round(Number(product.discount_percent))}% OFF
-                </span>
-              )}
-            </div>
+            {(() => {
+              const origNum = Number(product.original_price || 0);
+              const rawPct = Math.round(Number(product.discount_percent || 0));
+              const computedPct = origNum > finalPrice ? Math.round(((origNum - finalPrice) / origNum) * 100) : 0;
+              const validPct = origNum > finalPrice ? (rawPct >= 1 ? rawPct : computedPct) : 0;
+              const showDisc = origNum > finalPrice && validPct >= 1;
+              return (
+                <div className="d-flex align-items-baseline gap-3 mb-3">
+                  <span className="fs-2 fw-bold" style={{ color: 'var(--my-brown)' }}>
+                    {formatINR(finalPrice)}
+                  </span>
+                  {showDisc && (
+                    <>
+                      <span className="fs-5 text-muted text-decoration-line-through">
+                        {formatINR(product.original_price)}
+                      </span>
+                      <span className="badge bg-success-subtle text-success px-2 py-1">
+                        {validPct}% OFF
+                      </span>
+                    </>
+                  )}
+                </div>
+              );
+            })()}
 
             <p className="text-muted mb-4">{product.description}</p>
 
@@ -292,16 +301,37 @@ export default function ProductDetailPage() {
             <a
               href={buildWhatsAppUrl(
                 siteConfig?.settings?.whatsapp_number,
-                `Namaskaram MelliYal Boutique! I would like to enquire / order:\n• Product: ${product.name}\n• Code: ${product.product_code}${
+                `Namaskaram MelliYaal Boutique! I would like to enquire / order:\n• Product: ${product.name}\n• Code: ${product.product_code}${
                   selectedVariant ? `\n• Size: ${selectedVariant.variant_value}` : ''
                 }\n• Quantity: ${quantity}\n• Price: ${formatINR(finalPrice)}`
               )}
               target="_blank"
               rel="noreferrer"
-              className="btn btn-whatsapp-luxury w-100 py-2 mb-4"
+              className="btn btn-whatsapp-luxury w-100 py-2 mb-3"
             >
               <WhatsAppGlyph size={18} /> Order or Enquire on WhatsApp
             </a>
+
+            {/* Clear 4-Line Delivery, COD & Returns Summary */}
+            <div className="p-3 rounded-3 border mb-4 small" style={{ backgroundColor: 'var(--my-ivory)' }}>
+              <div className="d-flex flex-column gap-1">
+                <div>
+                  <strong>Delivery Charge:</strong> ₹{siteConfig?.settings?.shipping_fee || '60'} Pan-India (Free above ₹{siteConfig?.settings?.free_shipping_threshold || '999'})
+                </div>
+                <div>
+                  <strong>Delivery Time:</strong> Dispatched in 1–2 working days • 3–5 days in Tamil Nadu, 5–7 days rest of India
+                </div>
+                <div>
+                  <strong>COD & WhatsApp Order:</strong> Prepaid UPI on WhatsApp or COD (confirmed via call/WhatsApp before packing)
+                </div>
+                <div>
+                  <strong>Exchange Rule:</strong> Uncut parcel unboxing video within 24 hrs for damaged/wrong items ·{' '}
+                  <Link to="/delivery-returns" className="fw-semibold" style={{ color: 'var(--my-gold-dark)' }}>
+                    Delivery & Returns Policy
+                  </Link>
+                </div>
+              </div>
+            </div>
 
             {/* Specifications */}
             <div className="border-top pt-3 small d-flex flex-column gap-2">
@@ -333,7 +363,7 @@ export default function ProductDetailPage() {
                 <Sparkles size={15} style={{ color: 'var(--my-gold-dark)' }} /> Handpicked Quality
               </div>
               <div className="col-sm-4 d-flex align-items-center gap-1">
-                <ShieldCheck size={15} style={{ color: 'var(--my-gold-dark)' }} /> Skin-Friendly
+                <ShieldCheck size={15} style={{ color: 'var(--my-gold-dark)' }} /> Safe Craft Finish
               </div>
               <div className="col-sm-4 d-flex align-items-center gap-1">
                 <Truck size={15} style={{ color: 'var(--my-gold-dark)' }} /> Fast Dispatch

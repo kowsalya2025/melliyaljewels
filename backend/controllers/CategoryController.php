@@ -70,7 +70,11 @@ final class CategoryController
 
         $imageUrl = Validator::cleanString($_POST['image_url'] ?? '', 500);
         if (!empty($_FILES['image']['name'])) {
-            $imageUrl = FileUpload::uploadImage($_FILES['image'], 'categories');
+            try {
+                $imageUrl = FileUpload::uploadImage($_FILES['image'], 'categories');
+            } catch (RuntimeException $e) {
+                Response::error($e->getMessage(), 422);
+            }
         }
 
         $pdo->beginTransaction();
@@ -132,7 +136,11 @@ final class CategoryController
             $imageUrl = Validator::cleanString($input['image_url'], 500);
         }
         if (!empty($_FILES['image']['name'])) {
-            $imageUrl = FileUpload::uploadImage($_FILES['image'], 'categories');
+            try {
+                $imageUrl = FileUpload::uploadImage($_FILES['image'], 'categories');
+            } catch (RuntimeException $e) {
+                Response::error($e->getMessage(), 422);
+            }
         }
 
         $pdo->beginTransaction();

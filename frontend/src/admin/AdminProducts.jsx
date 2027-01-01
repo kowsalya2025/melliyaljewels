@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Edit3, Plus, Search, ToggleLeft, ToggleRight, Trash2, Upload } from 'lucide-react';
-import api, { formatINR, resolveMediaUrl } from '../services/api';
+import api, { compressImageForUpload, formatINR, resolveMediaUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 
 const DEFAULT_FORM = {
@@ -184,7 +184,8 @@ export default function AdminProducts() {
       if (form.remove_image_ids.length > 0) {
         fd.append('remove_image_ids', JSON.stringify(form.remove_image_ids));
       }
-      Array.from(files).forEach((f) => fd.append('images[]', f));
+      const preparedFiles = await Promise.all(Array.from(files).map((f) => compressImageForUpload(f)));
+      preparedFiles.forEach((f) => fd.append('images[]', f));
 
       if (form.id) {
         await api.post(`/api/admin/products/${form.id}`, fd, {

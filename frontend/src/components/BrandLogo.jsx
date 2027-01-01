@@ -2,7 +2,7 @@ import React from 'react';
 import melliyalLogo from '../assets/melliyal-logo.png';
 
 /**
- * Official MelliYal Boutique Brand Logo.
+ * Official MelliYaal Boutique Brand Logo.
  * Renders only the preserved circular gold & Tamil lettering logo emblem.
  */
 export default function BrandLogo({ height = 64 }) {
@@ -10,7 +10,7 @@ export default function BrandLogo({ height = 64 }) {
     <div className="d-inline-flex align-items-center">
       <img
         src={melliyalLogo}
-        alt="MelliYal Boutique — மெல்லியல் Boutique"
+        alt="MelliYaal Boutique — மெல்லியாழ்"
         className="brand-logo-img flex-shrink-0"
         style={{
           height: `${height}px`,

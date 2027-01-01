@@ -11,6 +11,7 @@ import CustomerAuthPage from './pages/CustomerAuthPage';
 import CustomerAccountPage from './customer/CustomerAccountPage';
 import ContactPage from './pages/ContactPage';
 import AboutPage from './pages/AboutPage';
+import DeliveryReturnsPage from './pages/DeliveryReturnsPage';
 
 import AdminLoginPage from './admin/AdminLoginPage';
 import AdminLayout from './admin/AdminLayout';
@@ -40,6 +41,7 @@ export default function App() {
             <Route path="account" element={<CustomerAccountPage />} />
             <Route path="contact" element={<ContactPage />} />
             <Route path="about" element={<AboutPage />} />
+            <Route path="delivery-returns" element={<DeliveryReturnsPage />} />
           </Route>
 
           {/* Secure Owner Admin Console */}

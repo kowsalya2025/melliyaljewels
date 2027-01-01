@@ -39,7 +39,7 @@ final class OrderController
         $errors = [];
         if ($fullName === '') $errors['full_name'] = 'Full name is required.';
         if (!Validator::isValidIndianMobile($mobile)) $errors['mobile'] = 'Valid 10-digit mobile number is required.';
-        if (!Validator::isValidEmail($email)) $errors['email'] = 'Valid email address is required.';
+        if ($email !== '' && !Validator::isValidEmail($email)) $errors['email'] = 'Please enter a valid email address.';
         if ($houseNo === '') $errors['house_no'] = 'House/door number is required.';
         if ($street === '') $errors['street'] = 'Street is required.';
         if ($city === '') $errors['city'] = 'City is required.';

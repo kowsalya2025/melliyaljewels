@@ -69,54 +69,33 @@ export default function HomePage() {
   }, []);
 
   const heroBanner = siteConfig?.banners?.find((b) => b.placement === 'hero') || {
-    badge_text: 'NEW FESTIVE EDIT 2026',
+    badge_text: 'NEW FESTIVE EDIT',
     title: 'Timeless Grace in Every Detail',
     subtitle:
-      'Discover curated South Indian imitation bangles, temple studs, heirloom chains, and handcrafted hair adornments.',
+      'Discover curated South Indian AD stone bangles, Kemp designs, and heirloom antique gold bangles crafted for festive & everyday elegance.',
     cta_text: 'Explore Collection',
     cta_link: '/shop',
     image_url: '/uploads/banners/hero-main.png',
   };
 
   const promoBanner = siteConfig?.banners?.find((b) => b.placement === 'promo');
-  const collectionBanner = siteConfig?.banners?.find((b) => b.placement === 'collection');
-  const testimonials =
-    siteConfig?.testimonials?.length > 0
-      ? siteConfig.testimonials
-      : [
-          {
-            id: 't1',
-            customer_name: 'Priya Darshini',
-            location: 'Chennai, Tamil Nadu',
-            rating: 5,
-            comment:
-              'The Kemp Lakshmi bangles look identical to real antique gold! Packaging was so thoughtful and delivery took just two days.',
-          },
-          {
-            id: 't2',
-            customer_name: 'Ananya Sundar',
-            location: 'Madurai, Tamil Nadu',
-            rating: 5,
-            comment:
-              'Ordered the Madhuri Mugappu Chain for my sister’s engagement. Rich matte gold finish without looking overly flashy.',
-          },
-          {
-            id: 't3',
-            customer_name: 'Kavya Krishnan',
-            location: 'Coimbatore, Tamil Nadu',
-            rating: 5,
-            comment:
-              'Mayura Pearl Studs are feather-light and did not irritate my ears at all. My new go-to Indian imitation jewellery store!',
-          },
-          {
-            id: 't4',
-            customer_name: 'Meenakshi Iyer',
-            location: 'Bengaluru, Karnataka',
-            rating: 5,
-            comment:
-              'Loved the Nila Pearl Hair Clip and quick WhatsApp support for sizing help. Everything arrived safely in velvet pouches.',
-          },
-        ];
+  const rawCollectionBanner = siteConfig?.banners?.find((b) => b.placement === 'collection');
+  const activeCatSlugs = new Set(categories.map((c) => c.slug));
+  // Hide collection banner if it promotes a category that has no active products (e.g. chains/studs out of stock)
+  const collectionBanner = (() => {
+    if (!rawCollectionBanner) return null;
+    const link = String(rawCollectionBanner.cta_link || '');
+    const catMatch = link.match(/category=([a-z0-9-]+)/i);
+    if (catMatch && activeCatSlugs.size > 0 && !activeCatSlugs.has(catMatch[1])) {
+      return null;
+    }
+    const text = `${rawCollectionBanner.title || ''} ${rawCollectionBanner.subtitle || ''}`.toLowerCase();
+    if ((text.includes('chain') || text.includes('stud') || text.includes('earring')) && !activeCatSlugs.has('chains') && !activeCatSlugs.has('stud-earrings')) {
+      return null;
+    }
+    return rawCollectionBanner;
+  })();
+  const testimonials = Array.isArray(siteConfig?.testimonials) ? siteConfig.testimonials : [];
   const settings = siteConfig?.settings || {};
 
   const copyCoupon = (code) => {
@@ -133,7 +112,7 @@ export default function HomePage() {
             <div className="row g-0 align-items-center flex-column-reverse flex-lg-row">
               <div className="col-lg-6 p-3 p-sm-4 p-md-5">
                 <span className="section-eyebrow anim-fade-up anim-delay-1">
-                  {heroBanner.badge_text || 'MELLIYAL BOUTIQUE'}
+                  {heroBanner.badge_text || 'MELLIYAAL BOUTIQUE'}
                 </span>
                 <h1
                   className="font-serif-luxury fw-bold mb-2 mb-md-3 anim-fade-up anim-delay-1"
@@ -191,7 +170,7 @@ export default function HomePage() {
       </section>
 
       {/* Infinite Boutique Marquee Ticker (VELORA-inspired) */}
-      <div className="hero-ticker" data-paused={tickerPaused} role="region" aria-label="MelliYal Boutique Highlights">
+      <div className="hero-ticker" data-paused={tickerPaused} role="region" aria-label="MelliYaal Boutique Highlights">
         <div className="ticker-window">
           <div className="ticker-track">
             {[0, 1].map((copy) => (
@@ -483,8 +462,8 @@ export default function HomePage() {
               },
               {
                 icon: <ShieldCheck size={26} />,
-                title: 'Skin-Friendly Alloys',
-                desc: 'Nickel-free, lightweight jewellery crafted for all-day comfort.',
+                title: 'Lightweight Festive Comfort',
+                desc: 'Smooth inner-rim finishing designed for comfortable festive and wedding wear.',
                 bg: '#F9E6E9',
                 color: '#B5344A',
               },
@@ -569,13 +548,13 @@ export default function HomePage() {
             </div>
             <div className="col-lg-7">
               <Reveal direction="right" delay={90}>
-                <span className="section-eyebrow">HERITAGE & ARTISTRY • மெல்லியல்</span>
+                <span className="section-eyebrow">HERITAGE & ARTISTRY • மெல்லியாழ்</span>
                 <h2 className="section-title mb-3">
                   {settings.about_title || 'Crafted for the Grace Within You'}
                 </h2>
                 <p className="text-muted mb-4" style={{ lineHeight: 1.75 }}>
                   {settings.about_content ||
-                    'Celebrated South Indian artistry through handpicked imitation bangles, temple studs, mugappu chains, and bridal hair adornments — crafted with skin-friendly alloys and luminous 22K-inspired finishes.'}
+                    'Celebrated South Indian artistry through handpicked AD stone bangles, Kemp designs, and luminous antique gold finishes crafted for festive and everyday wear.'}
                 </p>
                 <div className="d-flex flex-wrap gap-2">
                   <Link to="/about" className="btn btn-brown px-4">
@@ -612,38 +591,49 @@ export default function HomePage() {
           </Reveal>
         </div>
 
-        <div className="review-marquee-wrap">
-          <div className={testimonials.length > 1 ? 'review-marquee-track' : 'container d-flex flex-wrap gap-3'}>
-            {(testimonials.length > 1 ? [0, 1] : [0]).map((copy) => (
-              <div key={copy} className="review-marquee-group" aria-hidden={copy === 1 ? true : undefined}>
-                {testimonials.map((rev, idx) => {
-                  const accentClass = ['review-card-gold', 'review-card-ruby', 'review-card-emerald', 'review-card-bronze'][idx % 4];
-                  return (
-                  <article key={`${copy}-${rev.id}`} className={`review-marquee-card ${accentClass}`}>
-                    <div>
-                      <div className="review-stars-sweep mb-2" style={{ color: 'var(--my-gold)' }}>
-                        {Array.from({ length: Number(rev.rating || 5) }).map((_, i) => (
-                          <Star key={i} size={14} fill="currentColor" />
-                        ))}
-                      </div>
-                      <p className="small fst-italic mb-3">“{rev.comment}”</p>
-                    </div>
-                    <div className="d-flex align-items-center gap-2 pt-2 border-top">
-                      <CheckCircle2 size={15} className="text-success" />
+        {testimonials.length > 0 ? (
+          <div className="review-marquee-wrap">
+            <div className={testimonials.length > 1 ? 'review-marquee-track' : 'container d-flex flex-wrap gap-3'}>
+              {(testimonials.length > 1 ? [0, 1] : [0]).map((copy) => (
+                <div key={copy} className="review-marquee-group" aria-hidden={copy === 1 ? true : undefined}>
+                  {testimonials.map((rev, idx) => {
+                    const accentClass = ['review-card-gold', 'review-card-ruby', 'review-card-emerald', 'review-card-bronze'][idx % 4];
+                    return (
+                    <article key={`${copy}-${rev.id}`} className={`review-marquee-card ${accentClass}`}>
                       <div>
-                        <div className="small fw-bold">{rev.customer_name}</div>
-                        <div className="text-muted" style={{ fontSize: '0.73rem' }}>
-                          {rev.location}
+                        <div className="review-stars-sweep mb-2" style={{ color: 'var(--my-gold)' }}>
+                          {Array.from({ length: Number(rev.rating || 5) }).map((_, i) => (
+                            <Star key={i} size={14} fill="currentColor" />
+                          ))}
+                        </div>
+                        <p className="small fst-italic mb-3">“{rev.comment}”</p>
+                      </div>
+                      <div className="d-flex align-items-center gap-2 pt-2 border-top">
+                        <CheckCircle2 size={15} className="text-success" />
+                        <div>
+                          <div className="small fw-bold">{rev.customer_name}</div>
+                          <div className="text-muted" style={{ fontSize: '0.73rem' }}>
+                            {rev.location}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </article>
-                  );
-                })}
-              </div>
-            ))}
+                    </article>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="container">
+            <div className="boutique-panel p-4 text-center">
+              <p className="small text-muted mb-0">
+                Real customer bangle reviews & wrist-shot feedback will appear here as verified orders are delivered. Share your look on WhatsApp or tag{' '}
+                <strong>{settings.instagram_handle || '@melliyaal.boutique'}</strong>!
+              </p>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* 16. Instagram / Social Showcase */}
@@ -653,7 +643,7 @@ export default function HomePage() {
             <span className="section-eyebrow">COMMUNITY & STYLING</span>
             <h2 className="section-title">Style With Us on Instagram</h2>
             <p className="small text-muted mb-4">
-              Tag <strong>{settings.instagram_handle || '@melliyalboutique'}</strong> to be featured in our bridal and festive diaries.
+              Tag <strong>{settings.instagram_handle || '@melliyaal.boutique'}</strong> to be featured in our bridal and festive diaries.
             </p>
           </Reveal>
           <div className="row g-3 mb-4">
@@ -679,7 +669,7 @@ export default function HomePage() {
               rel="noreferrer"
               className="btn btn-outline-brown d-inline-flex align-items-center gap-2 px-4"
             >
-              <Instagram size={17} /> Follow {settings.instagram_handle || '@melliyalboutique'}
+              <Instagram size={17} /> Follow {settings.instagram_handle || '@melliyaal.boutique'}
             </a>
           )}
         </div>

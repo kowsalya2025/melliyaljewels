@@ -27,6 +27,7 @@ export default function ShopPage() {
   const page = Number(searchParams.get('page') || 1);
 
   const [searchInput, setSearchInput] = useState(search);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
     setSearchInput(search);
@@ -87,7 +88,7 @@ export default function ShopPage() {
     <div className="container py-4 py-lg-5">
       <div className="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
         <div>
-          <span className="section-eyebrow">MELLIYAL BOUTIQUE CATALOG</span>
+          <span className="section-eyebrow">MELLIYAAL BOUTIQUE CATALOG</span>
           <h1 className="font-serif-luxury fw-bold mb-1">
             {category
               ? categories.find((c) => c.slug === category)?.name || 'Collection'
@@ -114,9 +115,23 @@ export default function ShopPage() {
         </div>
       </div>
 
+      <div className="d-lg-none mb-3">
+        <button
+          type="button"
+          className="btn btn-outline-brown btn-sm w-100 d-flex align-items-center justify-content-between px-3 py-2"
+          aria-expanded={mobileFiltersOpen}
+          onClick={() => setMobileFiltersOpen((v) => !v)}
+        >
+          <span className="d-inline-flex align-items-center gap-2 fw-semibold">
+            <Filter size={15} /> {mobileFiltersOpen ? 'Hide Filters & Categories' : 'Filter & Search Jewellery'}
+          </span>
+          <span>{mobileFiltersOpen ? '−' : '+'}</span>
+        </button>
+      </div>
+
       <div className="row g-4">
-        {/* Sidebar Filters */}
-        <aside className="col-lg-3">
+        {/* Sidebar Filters (collapsed by default on mobile so bangles display first) */}
+        <aside className={`col-lg-3 ${mobileFiltersOpen ? 'd-block' : 'd-none d-lg-block'}`}>
           <div className="boutique-panel p-3 p-md-4 sticky-lg-top" style={{ top: '92px' }}>
             <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
               <span className="fw-bold d-flex align-items-center gap-2">
@@ -260,7 +275,7 @@ export default function ShopPage() {
             <div className="boutique-panel p-5 text-center">
               <h4 className="font-serif-luxury fw-bold mb-2">No Pieces Matched Your Selection</h4>
               <p className="small text-muted mb-3">
-                Try clearing some filters or browsing all MelliYal Boutique categories.
+                Try clearing some filters or browsing all MelliYaal Boutique categories.
               </p>
               <button type="button" className="btn btn-gold btn-sm px-4" onClick={resetFilters}>
                 Show All Jewellery

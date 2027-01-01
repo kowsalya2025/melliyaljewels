@@ -73,21 +73,29 @@ export default function QuickViewModal() {
 
                   <h3 className="font-serif-luxury fw-bold mb-2">{product.name}</h3>
 
-                  <div className="d-flex align-items-baseline gap-2 mb-3">
-                    <span className="fs-4 fw-bold" style={{ color: 'var(--my-brown)' }}>
-                      {formatINR(product.selling_price)}
-                    </span>
-                    {product.original_price && Number(product.original_price) > Number(product.selling_price) && (
-                      <span className="text-muted text-decoration-line-through">
-                        {formatINR(product.original_price)}
-                      </span>
-                    )}
-                    {Number(product.discount_percent) > 0 && (
-                      <span className="badge bg-success-subtle text-success">
-                        Save {Math.round(Number(product.discount_percent))}%
-                      </span>
-                    )}
-                  </div>
+                  {(() => {
+                    const sell = Number(product.selling_price || 0);
+                    const orig = Number(product.original_price || 0);
+                    const pct = orig > sell ? Math.round(Number(product.discount_percent || ((orig - sell) / orig) * 100)) : 0;
+                    const showDisc = orig > sell && pct >= 1;
+                    return (
+                      <div className="d-flex align-items-baseline gap-2 mb-3">
+                        <span className="fs-4 fw-bold" style={{ color: 'var(--my-brown)' }}>
+                          {formatINR(product.selling_price)}
+                        </span>
+                        {showDisc && (
+                          <>
+                            <span className="text-muted text-decoration-line-through">
+                              {formatINR(product.original_price)}
+                            </span>
+                            <span className="badge bg-success-subtle text-success">
+                              Save {pct}%
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   <p className="small text-muted mb-3">{product.description}</p>
 

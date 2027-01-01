@@ -8,6 +8,13 @@ export default function ProductCard({ product }) {
   const { wishlistIds, toggleWishlist, addToCart, setQuickViewProduct } = useStore();
   const [adding, setAdding] = useState(false);
 
+  const sellNum = Number(product.selling_price || 0);
+  const origNum = Number(product.original_price || 0);
+  const rawPct = Math.round(Number(product.discount_percent || 0));
+  const computedPct = origNum > sellNum ? Math.round(((origNum - sellNum) / origNum) * 100) : 0;
+  const validDiscountPct = origNum > sellNum ? (rawPct >= 1 ? rawPct : computedPct) : 0;
+  const showDiscountBadge = validDiscountPct >= 1 && origNum > sellNum;
+
   const isWishlisted = wishlistIds.includes(Number(product.id));
   const outOfStock = Number(product.stock_quantity) <= 0;
   const lowStock = !outOfStock && Number(product.stock_quantity) <= Number(product.low_stock_threshold || 5);
@@ -55,8 +62,8 @@ export default function ProductCard({ product }) {
         </Link>
 
         <div className="product-badge-top">
-          {Number(product.discount_percent) > 0 && (
-            <span className="badge-discount">{Math.round(Number(product.discount_percent))}% OFF</span>
+          {showDiscountBadge && (
+            <span className="badge-discount">{validDiscountPct}% OFF</span>
           )}
           {Number(product.is_new_arrival) === 1 && <span className="badge-tag-gold">NEW</span>}
           {Number(product.is_best_seller) === 1 && Number(product.is_new_arrival) !== 1 && (
@@ -130,7 +137,7 @@ export default function ProductCard({ product }) {
             <span className="fw-bold fs-6" style={{ color: 'var(--my-brown)' }}>
               {formatINR(product.selling_price)}
             </span>
-            {product.original_price && Number(product.original_price) > Number(product.selling_price) && (
+            {showDiscountBadge && (
               <span className="small text-muted text-decoration-line-through">
                 {formatINR(product.original_price)}
               </span>

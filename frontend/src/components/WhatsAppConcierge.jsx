@@ -7,19 +7,19 @@ import BrandLogo from './BrandLogo';
 const QUICK_TOPICS = [
   {
     label: 'Bridal & Festive Sets',
-    message: 'Namaskaram MelliYal Boutique! I would love styling & pricing details for bridal/festive jewellery sets.',
+    message: 'Namaskaram MelliYaal Boutique! I would love styling & pricing details for bridal/festive bangle sets.',
   },
   {
     label: 'Bangle Size Guide',
-    message: 'Namaskaram MelliYal Boutique! Could you help me pick the right bangle size before ordering?',
+    message: 'Namaskaram MelliYaal Boutique! Could you help me pick the right bangle size before ordering?',
   },
   {
     label: 'Live Photos / Video',
-    message: 'Namaskaram MelliYal Boutique! Could you share live photos or a short video of your antique gold pieces?',
+    message: 'Namaskaram MelliYaal Boutique! Could you share live photos or a short video of your bangle designs?',
   },
   {
     label: 'Order & Dispatch Help',
-    message: 'Namaskaram MelliYal Boutique! I need an update regarding my order and delivery timeline.',
+    message: 'Namaskaram MelliYaal Boutique! I need an update regarding my order and delivery timeline.',
   },
 ];
 
@@ -67,7 +67,7 @@ export default function WhatsAppConcierge() {
     e.preventDefault();
     const text =
       note.trim() ||
-      'Namaskaram MelliYal Boutique! I would like to enquire about your jewellery collection.';
+      'Namaskaram MelliYaal Boutique! I would like to enquire about your jewellery collection.';
     const url = buildWhatsAppUrl(settings.whatsapp_number, text);
     window.open(url, '_blank', 'noopener,noreferrer');
     setNote('');
@@ -90,7 +90,7 @@ export default function WhatsAppConcierge() {
               <div className="min-w-0">
                 <div className="d-flex align-items-center gap-2">
                   <span className="font-serif-luxury fw-bold text-white text-truncate" style={{ fontSize: '0.96rem' }}>
-                    MelliYal Stylist Desk
+                    MelliYaal Stylist Desk
                   </span>
                 </div>
                 <div className="d-flex align-items-center gap-1" style={{ fontSize: '0.72rem', color: '#EED9AC' }}>

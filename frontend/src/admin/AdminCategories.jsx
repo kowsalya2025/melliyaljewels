@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Edit3, Eye, Plus, ToggleLeft, ToggleRight, Trash2 } from 'lucide-react';
-import api, { formatINR, resolveMediaUrl } from '../services/api';
+import api, { compressImageForUpload, formatINR, resolveMediaUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 
 export default function AdminCategories() {
@@ -62,7 +62,10 @@ export default function AdminCategories() {
       fd.append('sort_order', String(form.sort_order || 0));
       fd.append('is_active', form.is_active ? '1' : '0');
       if (form.image_url) fd.append('image_url', form.image_url);
-      if (imageFile) fd.append('image', imageFile);
+      if (imageFile) {
+        const prepared = await compressImageForUpload(imageFile);
+        fd.append('image', prepared);
+      }
 
       if (form.id) {
         await api.post(`/api/admin/categories/${form.id}`, fd, {

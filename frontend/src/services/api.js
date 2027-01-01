@@ -40,10 +40,71 @@ export function buildWhatsAppUrl(whatsappNumber, message) {
   const rawDigits = String(whatsappNumber || '')
     .replace(/\D/g, '')
     .replace(/^0+/, '');
-  const digits = rawDigits || '919840077889';
+  const digits = rawDigits || '918526855565';
   const cleanNumber = digits.length === 10 ? `91${digits}` : digits;
   const text = message ? `?text=${encodeURIComponent(message)}` : '';
   return `https://wa.me/${cleanNumber}${text}`;
+}
+
+export function formatWhatsAppDisplay(whatsappNumber) {
+  const rawDigits = String(whatsappNumber || '')
+    .replace(/\D/g, '')
+    .replace(/^0+/, '');
+  if (!rawDigits) return '';
+  if (rawDigits.length === 12 && rawDigits.startsWith('91')) {
+    return `+91 ${rawDigits.slice(2, 7)} ${rawDigits.slice(7)}`;
+  }
+  if (rawDigits.length === 10) {
+    return `+91 ${rawDigits.slice(0, 5)} ${rawDigits.slice(5)}`;
+  }
+  return `+${rawDigits}`;
+}
+
+/**
+ * Downscales & compresses large smartphone images in-browser before multipart upload
+ * so camera photos (e.g. 5-15 MB iPhone JPEGs) stay within server PHP limits.
+ */
+export async function compressImageForUpload(file, maxDimension = 1600, quality = 0.86) {
+  if (!(file instanceof File)) return file;
+  if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') return file;
+  if (file.size <= 900 * 1024) return file;
+
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onerror = () => resolve(file);
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => resolve(file);
+      img.onload = () => {
+        const scale = Math.min(1, maxDimension / Math.max(img.width || 1, img.height || 1));
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return resolve(file);
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const outMime = file.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+        const baseName = file.name.replace(/\.[^.]+$/, '') || 'upload';
+        const outName = `${baseName}.${outMime === 'image/webp' ? 'webp' : 'jpg'}`;
+        canvas.toBlob(
+          (blob) => {
+            if (blob && blob.size < file.size) {
+              resolve(new File([blob], outName, { type: outMime }));
+            } else {
+              resolve(file);
+            }
+          },
+          outMime,
+          quality
+        );
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
 export function formatPaymentMethodLabel(method) {

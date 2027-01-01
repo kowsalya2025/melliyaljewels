@@ -259,9 +259,11 @@ final class ProductController
         }
 
         if ($originalPrice !== null && $originalPrice > $sellingPrice) {
-            $discountPercent = round((($originalPrice - $sellingPrice) / $originalPrice) * 100, 2);
+            $calcDiscount    = round((($originalPrice - $sellingPrice) / $originalPrice) * 100, 2);
+            $discountPercent = round($calcDiscount) >= 1 ? $calcDiscount : 0.0;
         } else {
-            $discountPercent = max(0, min(95, (float)($input['discount_percent'] ?? 0)));
+            $originalPrice   = null;
+            $discountPercent = 0.0;
         }
 
         // Parse variants (e.g., Bangle sizes JSON array)
@@ -427,9 +429,11 @@ final class ProductController
         }
 
         if ($originalPrice !== null && $originalPrice > $sellingPrice) {
-            $discountPercent = round((($originalPrice - $sellingPrice) / $originalPrice) * 100, 2);
+            $calcDiscount    = round((($originalPrice - $sellingPrice) / $originalPrice) * 100, 2);
+            $discountPercent = round($calcDiscount) >= 1 ? $calcDiscount : 0.0;
         } else {
-            $discountPercent = max(0, min(95, (float)($input['discount_percent'] ?? 0)));
+            $originalPrice   = null;
+            $discountPercent = 0.0;
         }
 
         $pdo->beginTransaction();

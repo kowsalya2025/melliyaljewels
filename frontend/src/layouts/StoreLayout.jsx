@@ -19,7 +19,7 @@ import CartDrawer from '../components/CartDrawer';
 import BoutiqueOfferPopup from '../components/BoutiqueOfferPopup';
 import WhatsAppConcierge, { WhatsAppGlyph } from '../components/WhatsAppConcierge';
 import { useStore } from '../context/StoreContext';
-import api, { buildWhatsAppUrl, formatINR } from '../services/api';
+import api, { buildWhatsAppUrl, formatINR, formatWhatsAppDisplay } from '../services/api';
 
 function HeaderSparkles() {
   return (
@@ -82,6 +82,12 @@ export default function StoreLayout() {
   };
 
   const settings = siteConfig?.settings || {};
+  const waDisplay = formatWhatsAppDisplay(settings.whatsapp_number);
+  const rawAnnouncement = String(settings.announcement_text || '');
+  const displayAnnouncement =
+    rawAnnouncement && /MELLIYAL10/i.test(rawAnnouncement) && !/799/.test(rawAnnouncement)
+      ? `${rawAnnouncement.replace(/!$/, '')} (on orders above ₹799)!`
+      : rawAnnouncement;
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -125,9 +131,9 @@ export default function StoreLayout() {
       </div>
 
       {/* 1. Announcement Bar */}
-      {settings.announcement_active !== '0' && settings.announcement_text && (
+      {settings.announcement_active !== '0' && displayAnnouncement && (
         <div className="announcement-bar">
-          <div className="container">{settings.announcement_text}</div>
+          <div className="container">{displayAnnouncement}</div>
         </div>
       )}
 
@@ -369,7 +375,7 @@ export default function StoreLayout() {
               <a
                 href={buildWhatsAppUrl(
                   settings.whatsapp_number,
-                  'Namaskaram MelliYal Boutique! I would like to enquire about your jewellery.'
+                  'Namaskaram MelliYaal Boutique! I would like to enquire about your jewellery.'
                 )}
                 target="_blank"
                 rel="noreferrer"
@@ -437,7 +443,7 @@ export default function StoreLayout() {
                     rel="noreferrer"
                     className="btn btn-sm btn-outline-light rounded-pill d-inline-flex align-items-center gap-1"
                   >
-                    <Instagram size={14} /> {settings.instagram_handle || '@melliyalboutique'}
+                    <Instagram size={14} /> {settings.instagram_handle || '@melliyaal.boutique'}
                   </a>
                 )}
               </div>
@@ -462,11 +468,11 @@ export default function StoreLayout() {
                 Boutique Care
               </h6>
               <ul className="list-unstyled small d-flex flex-column gap-2">
-                <li><Link to="/about">About MelliYal</Link></li>
+                <li><Link to="/about">About MelliYaal</Link></li>
+                <li><Link to="/delivery-returns">Delivery & Returns</Link></li>
                 <li><Link to="/contact">Contact & Support</Link></li>
                 <li><Link to="/account">My Orders & Tracking</Link></li>
                 <li><Link to="/cart">Shopping Bag</Link></li>
-                <li><Link to="/admin/login">Owner Portal</Link></li>
               </ul>
             </div>
 
@@ -475,24 +481,36 @@ export default function StoreLayout() {
                 Visit or Reach Us
               </h6>
               <ul className="list-unstyled small d-flex flex-column gap-2 opacity-90">
-                <li className="d-flex gap-2">
-                  <MapPin size={16} className="flex-shrink-0 mt-1" style={{ color: 'var(--my-gold)' }} />
-                  <span>{settings.business_address}</span>
-                </li>
-                <li className="d-flex gap-2 align-items-center">
-                  <Phone size={15} style={{ color: 'var(--my-gold)' }} />
-                  <span>{settings.contact_phone}</span>
-                </li>
-                <li className="d-flex gap-2 align-items-center">
-                  <Mail size={15} style={{ color: 'var(--my-gold)' }} />
-                  <span>{settings.contact_email}</span>
-                </li>
+                {settings.business_address && (
+                  <li className="d-flex gap-2">
+                    <MapPin size={16} className="flex-shrink-0 mt-1" style={{ color: 'var(--my-gold)' }} />
+                    <span>{settings.business_address}</span>
+                  </li>
+                )}
+                {settings.contact_phone && (
+                  <li className="d-flex gap-2 align-items-center">
+                    <Phone size={15} style={{ color: 'var(--my-gold)' }} />
+                    <span>Call: {settings.contact_phone}</span>
+                  </li>
+                )}
+                {waDisplay && (
+                  <li className="d-flex gap-2 align-items-center">
+                    <WhatsAppGlyph size={15} style={{ color: 'var(--my-gold)' }} />
+                    <span>WhatsApp: {waDisplay}</span>
+                  </li>
+                )}
+                {settings.contact_email && (
+                  <li className="d-flex gap-2 align-items-center">
+                    <Mail size={15} style={{ color: 'var(--my-gold)' }} />
+                    <span>{settings.contact_email}</span>
+                  </li>
+                )}
               </ul>
             </div>
           </div>
 
           <div className="pt-3 d-flex flex-column flex-md-row justify-content-between align-items-center small opacity-75 gap-2">
-            <span>© {new Date().getFullYear()} MelliYal Boutique (மெல்லியல் Boutique). All Rights Reserved.</span>
+            <span>© {new Date().getFullYear()} MelliYaal Boutique (மெல்லியாழ்). All Rights Reserved.</span>
             <span>ALL JEWELS. ONE PLACE. YOU.</span>
           </div>
         </div>

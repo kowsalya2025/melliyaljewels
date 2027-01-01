@@ -32,7 +32,7 @@ export default function AboutPage() {
           <div className="col-md-4">
             <div className="p-3 rounded-3 border" style={{ backgroundColor: 'var(--my-ivory)' }}>
               <h5 className="font-serif-luxury fw-bold">Everyday & Bridal</h5>
-              <p className="small text-muted mb-0">From minimal office studs to grand bridal bangle sets in sizes 2.2 to 2.8.</p>
+              <p className="small text-muted mb-0">From minimal everyday bangles to grand bridal Kemp sets in sizes 2.2 to 2.8.</p>
             </div>
           </div>
           <div className="col-md-4">

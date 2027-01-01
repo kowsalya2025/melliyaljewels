@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Instagram, Mail, MapPin, Phone, Send } from 'lucide-react';
-import api, { buildWhatsAppUrl } from '../services/api';
+import api, { buildWhatsAppUrl, formatWhatsAppDisplay } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import { WhatsAppGlyph } from '../components/WhatsAppConcierge';
 
@@ -33,14 +33,15 @@ export default function ContactPage() {
 
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsapp_number,
-    'Namaskaram MelliYal Boutique! I would like to enquire about your jewellery collection.'
+    'Namaskaram MelliYaal Boutique! I would like to enquire about your jewellery collection.'
   );
+  const waDisplay = formatWhatsAppDisplay(settings.whatsapp_number);
 
   return (
     <div className="container py-4 py-lg-5">
       <div className="text-center mb-5">
         <span className="section-eyebrow">PERSONAL STYLING & SUPPORT</span>
-        <h1 className="font-serif-luxury fw-bold mb-2">Contact {settings.business_name || 'MelliYal Boutique'}</h1>
+        <h1 className="font-serif-luxury fw-bold mb-2">Contact {settings.business_name || 'MelliYaal Boutique'}</h1>
         <p className="text-muted small mx-auto" style={{ maxWidth: '580px' }}>
           Need help picking your bangle size, matching bridal jewellery with your saree, or tracking an order? Reach out to our boutique team directly.
         </p>
@@ -52,27 +53,42 @@ export default function ContactPage() {
             <div>
               <h4 className="font-serif-luxury fw-bold mb-4">Boutique Details</h4>
               <div className="d-flex flex-column gap-3 small">
-                <div className="d-flex gap-3">
-                  <Phone size={18} style={{ color: 'var(--my-gold-dark)' }} />
-                  <div>
-                    <div className="fw-bold">Phone</div>
-                    <div className="text-muted">{settings.contact_phone}</div>
+                {settings.contact_phone && (
+                  <div className="d-flex gap-3">
+                    <Phone size={18} style={{ color: 'var(--my-gold-dark)' }} />
+                    <div>
+                      <div className="fw-bold">Call Support</div>
+                      <div className="text-muted">{settings.contact_phone}</div>
+                    </div>
                   </div>
-                </div>
-                <div className="d-flex gap-3">
-                  <Mail size={18} style={{ color: 'var(--my-gold-dark)' }} />
-                  <div>
-                    <div className="fw-bold">Email</div>
-                    <div className="text-muted">{settings.contact_email}</div>
+                )}
+                {waDisplay && (
+                  <div className="d-flex gap-3">
+                    <WhatsAppGlyph size={18} className="text-success flex-shrink-0 mt-1" />
+                    <div>
+                      <div className="fw-bold">WhatsApp Orders & Enquiry</div>
+                      <div className="text-muted">{waDisplay}</div>
+                    </div>
                   </div>
-                </div>
-                <div className="d-flex gap-3">
-                  <MapPin size={18} style={{ color: 'var(--my-gold-dark)' }} className="flex-shrink-0 mt-1" />
-                  <div>
-                    <div className="fw-bold">Boutique Address</div>
-                    <div className="text-muted">{settings.business_address}</div>
+                )}
+                {settings.contact_email && (
+                  <div className="d-flex gap-3">
+                    <Mail size={18} style={{ color: 'var(--my-gold-dark)' }} />
+                    <div>
+                      <div className="fw-bold">Email</div>
+                      <div className="text-muted">{settings.contact_email}</div>
+                    </div>
                   </div>
-                </div>
+                )}
+                {settings.business_address && (
+                  <div className="d-flex gap-3">
+                    <MapPin size={18} style={{ color: 'var(--my-gold-dark)' }} className="flex-shrink-0 mt-1" />
+                    <div>
+                      <div className="fw-bold">Boutique Location</div>
+                      <div className="text-muted">{settings.business_address}</div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -92,7 +108,7 @@ export default function ContactPage() {
                   rel="noreferrer"
                   className="btn btn-outline-brown d-flex align-items-center justify-content-center gap-2"
                 >
-                  <Instagram size={17} /> Follow {settings.instagram_handle || '@melliyalboutique'}
+                  <Instagram size={17} /> Follow {settings.instagram_handle || '@melliyaal.boutique'}
                 </a>
               )}
             </div>
@@ -159,7 +175,7 @@ export default function ContactPage() {
                 <a
                   href={buildWhatsAppUrl(
                     settings.whatsapp_number,
-                    `Namaskaram MelliYal Boutique!\nName: ${form.name || '-'}\nMobile: ${form.mobile || '-'}\nSubject: ${
+                    `Namaskaram MelliYaal Boutique!\nName: ${form.name || '-'}\nMobile: ${form.mobile || '-'}\nSubject: ${
                       form.subject || 'Jewellery Enquiry'
                     }\nMessage: ${form.message || 'Hi, I would like to know more about your jewellery collection.'}`
                   )}
