@@ -256,8 +256,8 @@ export function StoreProvider({ children }) {
 
       {/* Global Toast Stack */}
       <div
-        className="position-fixed end-0 p-3 no-print"
-        style={{ zIndex: 1090, maxWidth: '380px', bottom: '62px' }}
+        className="position-fixed global-toast-stack no-print"
+        style={{ zIndex: 1090 }}
       >
         {toasts.map((t) => (
           <div

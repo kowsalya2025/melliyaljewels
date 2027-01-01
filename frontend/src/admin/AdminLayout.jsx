@@ -106,16 +106,17 @@ export default function AdminLayout() {
       <div className="flex-grow-1 d-flex flex-column min-w-0">
         {/* Topbar */}
         <header className="bg-white border-bottom px-3 px-md-4 py-2 d-flex align-items-center justify-content-between no-print">
-          <div className="d-flex align-items-center gap-2">
+          <div className="d-flex align-items-center gap-2 min-w-0">
             <button
               type="button"
-              className="btn btn-sm btn-outline-brown d-lg-none"
+              className="btn btn-sm btn-outline-brown d-lg-none flex-shrink-0"
               onClick={() => setSidebarOpen((v) => !v)}
             >
               {sidebarOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
-            <span className="fw-semibold small text-muted">
-              Signed in as <strong className="text-dark">{admin.name}</strong> ({admin.email})
+            <span className="fw-semibold small text-muted text-truncate">
+              Signed in as <strong className="text-dark">{admin.name}</strong>{' '}
+              <span className="d-none d-sm-inline">({admin.email})</span>
             </span>
           </div>
 

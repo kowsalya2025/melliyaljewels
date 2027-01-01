@@ -274,18 +274,9 @@ export default function StoreLayout() {
               </button>
             </div>
 
-            <form onSubmit={handleSearch} className="d-flex gap-2 mb-3">
-              <input
-                type="search"
-                className="form-control form-control-sm rounded-pill px-3 bg-white"
-                placeholder="Search jewels or code..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-              <button className="btn btn-gold btn-sm rounded-pill px-3" type="submit">
-                Search
-              </button>
-            </form>
+            <div className="mb-3">
+              <SmartSearch variant="mobile" onAfterNavigate={() => setMobileMenuOpen(false)} />
+            </div>
 
             <div className="small text-uppercase fw-bold text-muted px-2 mb-1" style={{ fontSize: '0.7rem', letterSpacing: '0.12em' }}>
               Collections

@@ -180,10 +180,9 @@ export default function ProductDetailPage() {
                     key={img.id}
                     type="button"
                     onClick={() => setActiveImage(img.image_url)}
-                    className={`p-0 border rounded-3 overflow-hidden bg-white ${
+                    className={`p-0 border rounded-3 overflow-hidden bg-white product-thumb-btn ${
                       activeImage === img.image_url ? 'border-warning border-2' : ''
                     }`}
-                    style={{ width: '76px', height: '76px' }}
                   >
                     <img
                       src={resolveMediaUrl(img.image_url)}
