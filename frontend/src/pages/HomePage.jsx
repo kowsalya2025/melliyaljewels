@@ -328,12 +328,10 @@ export default function HomePage() {
                         {promoBanner?.cta_text || 'Shop Bangles'}
                       </Link>
                     </div>
-                    <div className="col-md-6" style={{ minHeight: '240px', maxHeight: '320px', overflow: 'hidden' }}>
+                    <div className="col-md-6 banner-promo-media">
                       <img
                         src={promoBanner?.image_url ? resolveMediaUrl(promoBanner.image_url) : promoFallbackImg}
                         alt={promoBanner?.title || 'Bridal Kemp & Pearl Bangles'}
-                        className="w-100 h-100"
-                        style={{ objectFit: 'cover' }}
                         onError={(e) => {
                           if (e.currentTarget.src !== promoFallbackImg) {
                             e.currentTarget.src = promoFallbackImg;
@@ -443,12 +441,10 @@ export default function HomePage() {
             <Reveal direction="scale" className="mb-5">
               <div className="boutique-panel overflow-hidden">
                 <div className="row g-0 align-items-center">
-                  <div className="col-md-5" style={{ maxHeight: '280px', overflow: 'hidden' }}>
+                  <div className="col-md-5 banner-collection-media">
                     <img
                       src={resolveMediaUrl(collectionBanner.image_url)}
                       alt={collectionBanner.title}
-                      className="w-100 h-100"
-                      style={{ objectFit: 'cover' }}
                     />
                   </div>
                   <div className="col-md-7 p-4 p-md-5">
