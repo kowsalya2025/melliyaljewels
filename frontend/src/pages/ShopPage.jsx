@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Filter, RotateCcw, Search, X } from 'lucide-react';
+import { Filter, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import api from '../services/api';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
@@ -106,6 +106,18 @@ export default function ShopPage() {
     ? categories.find((c) => c.slug === category)?.name || 'Collection'
     : 'All Bangles & Jewellery';
 
+  const activeFilterCount = [
+    category,
+    search,
+    minPrice,
+    maxPrice,
+    newArrival,
+    bestSeller,
+    featured,
+    trending,
+    inStock,
+  ].filter(Boolean).length;
+
   const applyQuickBudget = (min, max) => {
     const next = new URLSearchParams(searchParams);
     if (min) next.set('min_price', String(min));
@@ -117,148 +129,140 @@ export default function ShopPage() {
   };
 
   return (
-    <div className="container py-4 py-lg-5">
+    <div className="container py-3 py-lg-5">
       <SeoHead
         title={search ? `Search: ${search}` : activeCatName}
         description={`Browse ${activeCatName} at MelliYaal Boutique (மெல்லியாழ்). Filter AD stone bangles, Kemp designs & antique finishes by price, stock, and size (2.2–2.8).`}
         path="/shop"
       />
-      <div className="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-3">
+      <div className="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
         <div>
           <span className="section-eyebrow">MELLIYAAL BOUTIQUE CATALOG</span>
-          <h1 className="font-serif-luxury fw-bold mb-1">
+          <h1 className="font-serif-luxury fw-bold mb-0">
             {category
               ? categories.find((c) => c.slug === category)?.name || 'Collection'
               : 'All Jewellery'}
           </h1>
-          <p className="small text-muted mb-0">
+          <p className="small text-muted mb-0 mt-1">
             Showing {products.length} of {meta.total} curated pieces
           </p>
         </div>
 
-        <div className="d-flex align-items-center gap-2">
-          <label className="small text-muted text-nowrap">Sort by:</label>
+        <div className="d-flex align-items-center gap-2 ms-auto">
+          <label className="small text-muted text-nowrap d-none d-sm-inline">Sort:</label>
           <select
-            className="form-select form-select-sm"
-            style={{ width: '190px' }}
+            aria-label="Sort products"
+            className="form-select form-select-sm modern-sort-select"
             value={sort}
             onChange={(e) => updateFilter('sort', e.target.value)}
           >
-            <option value="newest">Newest Arrivals</option>
-            <option value="popular">Best Sellers</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
+            <option value="newest">Sort: Newest</option>
+            <option value="popular">Sort: Best Sellers</option>
+            <option value="price_asc">Price: Low → High</option>
+            <option value="price_desc">Price: High → Low</option>
           </select>
         </div>
       </div>
 
-      {/* Always-Visible Instant Search + 1-Tap Quick-Find Chips */}
-      <div className="boutique-panel p-3 mb-3">
-        <div className="row g-2 align-items-center mb-2">
-          <div className="col-md-6">
-            <div className="input-group input-group-sm">
-              <span className="input-group-text bg-white">
-                <Search size={15} />
-              </span>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Type bangle name, code (BA101), Kemp, AD stone, Dual Tone..."
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-              />
-              {searchInput && (
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary"
-                  aria-label="Clear search"
-                  onClick={() => {
-                    setSearchInput('');
-                    updateFilter('search', '');
-                  }}
-                >
-                  <X size={14} />
-                </button>
-              )}
-            </div>
-          </div>
-          <div className="col-md-6 text-md-end small text-muted">
-            Tip: Try searching by product code like <strong>BA101</strong> or finish like <strong>AD Stone</strong>
-          </div>
-        </div>
-
-        <div className="shop-quick-chips">
-          <button
-            type="button"
-            className={`btn btn-sm rounded-pill text-nowrap ${!search && !minPrice && !maxPrice && !inStock && !newArrival && !bestSeller && !category ? 'btn-brown' : 'btn-outline-brown'}`}
-            onClick={resetFilters}
-          >
-            All Designs
-          </button>
-          <button
-            type="button"
-            className={`btn btn-sm rounded-pill text-nowrap ${maxPrice === '500' && !minPrice ? 'btn-brown' : 'btn-outline-brown'}`}
-            onClick={() => (maxPrice === '500' && !minPrice ? applyQuickBudget('', '') : applyQuickBudget('', 500))}
-          >
-            Under ₹500
-          </button>
-          <button
-            type="button"
-            className={`btn btn-sm rounded-pill text-nowrap ${minPrice === '500' && maxPrice === '1000' ? 'btn-brown' : 'btn-outline-brown'}`}
-            onClick={() => (minPrice === '500' && maxPrice === '1000' ? applyQuickBudget('', '') : applyQuickBudget(500, 1000))}
-          >
-            ₹500 – ₹1000
-          </button>
-          <button
-            type="button"
-            className={`btn btn-sm rounded-pill text-nowrap ${inStock ? 'btn-brown' : 'btn-outline-brown'}`}
-            onClick={() => updateFilter('in_stock', !inStock)}
-          >
-            In Stock Only
-          </button>
-          <button
-            type="button"
-            className={`btn btn-sm rounded-pill text-nowrap ${newArrival ? 'btn-brown' : 'btn-outline-brown'}`}
-            onClick={() => updateFilter('new_arrival', !newArrival)}
-          >
-            New Arrivals
-          </button>
-          <button
-            type="button"
-            className={`btn btn-sm rounded-pill text-nowrap ${bestSeller ? 'btn-brown' : 'btn-outline-brown'}`}
-            onClick={() => updateFilter('best_seller', !bestSeller)}
-          >
-            Best Sellers
-          </button>
-          {['Kemp', 'AD', 'Dual', 'Bridal'].map((kw) => (
+      {/* Modern Luxury Command Search & Quick-Discovery Deck */}
+      <div className="shop-search-deck mb-3 mb-lg-4">
+        <div className="modern-search-pill">
+          <span className="modern-search-icon" aria-hidden="true">
+            <Search size={15} />
+          </span>
+          <input
+            type="text"
+            className="modern-search-field"
+            placeholder="Search bangles, BA101, Kemp, AD stone..."
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
+          {searchInput && (
             <button
-              key={kw}
               type="button"
-              className={`btn btn-sm rounded-pill text-nowrap ${search.toLowerCase() === kw.toLowerCase() ? 'btn-brown' : 'btn-outline-brown'}`}
+              className="modern-search-clear"
+              aria-label="Clear search"
               onClick={() => {
-                const nextVal = search.toLowerCase() === kw.toLowerCase() ? '' : kw;
-                setSearchInput(nextVal);
-                updateFilter('search', nextVal);
+                setSearchInput('');
+                updateFilter('search', '');
               }}
             >
-              {kw === 'AD' ? 'AD Stone' : kw === 'Dual' ? 'Dual Tone' : kw}
+              <X size={14} />
             </button>
-          ))}
+          )}
+          <button
+            type="button"
+            className={`modern-search-filter-btn d-lg-none ${mobileFiltersOpen ? 'is-open' : ''}`}
+            aria-expanded={mobileFiltersOpen}
+            aria-label="Toggle filters"
+            onClick={() => setMobileFiltersOpen((v) => !v)}
+          >
+            <SlidersHorizontal size={15} />
+            <span>Filter</span>
+            {activeFilterCount > 0 && <span className="modern-filter-dot">{activeFilterCount}</span>}
+          </button>
         </div>
-      </div>
 
-      <div className="d-lg-none mb-3">
-        <button
-          type="button"
-          className="btn btn-outline-brown btn-sm w-100 d-flex align-items-center justify-content-between px-3 py-2"
-          aria-expanded={mobileFiltersOpen}
-          onClick={() => setMobileFiltersOpen((v) => !v)}
-        >
-          <span className="d-inline-flex align-items-center gap-2 fw-semibold">
-            <Filter size={15} /> {mobileFiltersOpen ? 'Hide Filters & Categories' : 'Filter & Search Jewellery'}
-          </span>
-          <span>{mobileFiltersOpen ? '−' : '+'}</span>
-        </button>
+        <div className="shop-chips-mask">
+          <div className="shop-quick-chips">
+            <button
+              type="button"
+              className={`shop-chip ${!search && !minPrice && !maxPrice && !inStock && !newArrival && !bestSeller && !category ? 'active' : ''}`}
+              onClick={resetFilters}
+            >
+              All Designs
+            </button>
+            <button
+              type="button"
+              className={`shop-chip ${maxPrice === '500' && !minPrice ? 'active' : ''}`}
+              onClick={() => (maxPrice === '500' && !minPrice ? applyQuickBudget('', '') : applyQuickBudget('', 500))}
+            >
+              Under ₹500
+            </button>
+            <button
+              type="button"
+              className={`shop-chip ${minPrice === '500' && maxPrice === '1000' ? 'active' : ''}`}
+              onClick={() => (minPrice === '500' && maxPrice === '1000' ? applyQuickBudget('', '') : applyQuickBudget(500, 1000))}
+            >
+              ₹500 – ₹1000
+            </button>
+            <button
+              type="button"
+              className={`shop-chip ${inStock ? 'active' : ''}`}
+              onClick={() => updateFilter('in_stock', !inStock)}
+            >
+              In Stock
+            </button>
+            <button
+              type="button"
+              className={`shop-chip ${newArrival ? 'active' : ''}`}
+              onClick={() => updateFilter('new_arrival', !newArrival)}
+            >
+              New Arrivals
+            </button>
+            <button
+              type="button"
+              className={`shop-chip ${bestSeller ? 'active' : ''}`}
+              onClick={() => updateFilter('best_seller', !bestSeller)}
+            >
+              Best Sellers
+            </button>
+            {['Kemp', 'AD', 'Dual', 'Bridal'].map((kw) => (
+              <button
+                key={kw}
+                type="button"
+                className={`shop-chip ${search.toLowerCase() === kw.toLowerCase() ? 'active' : ''}`}
+                onClick={() => {
+                  const nextVal = search.toLowerCase() === kw.toLowerCase() ? '' : kw;
+                  setSearchInput(nextVal);
+                  updateFilter('search', nextVal);
+                }}
+              >
+                {kw === 'AD' ? 'AD Stone' : kw === 'Dual' ? 'Dual Tone' : kw}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className="row g-4">

@@ -84,17 +84,15 @@ export default function SmartSearch({
 
   return (
     <div ref={wrapRef} className={`smart-search-wrap ${isMobile ? 'w-100' : ''}`}>
-      <form onSubmit={handleSubmit} className="position-relative d-flex align-items-center">
-        <Search
-          size={15}
-          className="position-absolute text-muted"
-          style={{ left: '12px', pointerEvents: 'none' }}
-        />
+      <form onSubmit={handleSubmit} className="modern-search-pill">
+        <span className="modern-search-icon" aria-hidden="true">
+          <Search size={14} />
+        </span>
         <input
           type="search"
           autoFocus={autoFocus}
-          className={`form-control form-control-sm smart-search-input ${isMobile ? 'w-100' : ''}`}
-          placeholder={isMobile ? 'Search bangles, AD stone, Kemp, BA101...' : 'Search bangles or code...'}
+          className={`modern-search-field ${isMobile ? '' : 'smart-search-field-desktop'}`}
+          placeholder={isMobile ? 'Search bangles, BA101, AD stone...' : 'Search bangles or code...'}
           value={query}
           onFocus={() => setOpen(true)}
           onChange={(e) => {
@@ -105,19 +103,18 @@ export default function SmartSearch({
         {query && (
           <button
             type="button"
-            className="btn btn-sm position-absolute border-0 text-muted p-1"
-            style={{ right: isMobile ? '48px' : '6px' }}
+            className="modern-search-clear"
             aria-label="Clear search"
             onClick={() => {
               setQuery('');
               setResults([]);
             }}
           >
-            <X size={14} />
+            <X size={13} />
           </button>
         )}
         {isMobile && (
-          <button className="btn btn-gold btn-sm rounded-pill px-3 ms-2 flex-shrink-0" type="submit">
+          <button className="btn btn-gold btn-sm rounded-pill px-3 flex-shrink-0" type="submit">
             Go
           </button>
         )}
