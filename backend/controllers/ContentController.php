@@ -10,6 +10,23 @@ require_once __DIR__ . '/../middleware/AuthMiddleware.php';
 
 final class ContentController
 {
+    private static function normalizeLegacyBrandSettings(array $settings): array
+    {
+        if (($settings['instagram_handle'] ?? '') === '@melliyalboutique') {
+            $settings['instagram_handle'] = '@melliyaal.boutique';
+        }
+        if (($settings['instagram_url'] ?? '') === 'https://instagram.com/melliyalboutique') {
+            $settings['instagram_url'] = 'https://instagram.com/melliyaal.boutique';
+        }
+        if (($settings['business_name'] ?? '') === 'MelliYal Boutique') {
+            $settings['business_name'] = 'MelliYaal Boutique';
+        }
+        if (($settings['business_name_tamil'] ?? '') === 'மெல்லியல் Boutique') {
+            $settings['business_name_tamil'] = 'மெல்லியாழ்';
+        }
+        return $settings;
+    }
+
     public static function publicConfig(): void
     {
         $pdo = Database::getConnection();
@@ -21,6 +38,7 @@ final class ContentController
         }
         // Never leak gateway secret keys to storefront
         unset($settings['payment_gateway_key']);
+        $settings = self::normalizeLegacyBrandSettings($settings);
 
         $banners = $pdo->query(
             'SELECT id, title, subtitle, badge_text, cta_text, cta_link, image_url, placement, sort_order
@@ -90,6 +108,7 @@ final class ContentController
         foreach ($rows as $r) {
             $map[$r['setting_key']] = $r['setting_value'];
         }
+        $map          = self::normalizeLegacyBrandSettings($map);
         $banners      = $pdo->query('SELECT * FROM banners ORDER BY sort_order ASC, id ASC')->fetchAll();
         $testimonials = $pdo->query('SELECT * FROM customer_reviews ORDER BY id DESC LIMIT 30')->fetchAll();
         $messages     = $pdo->query('SELECT * FROM contact_messages ORDER BY id DESC LIMIT 30')->fetchAll();

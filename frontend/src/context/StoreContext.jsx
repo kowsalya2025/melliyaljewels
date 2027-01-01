@@ -54,7 +54,23 @@ export function StoreProvider({ children }) {
   const refreshSiteConfig = useCallback(async () => {
     try {
       const res = await api.get('/api/site-config');
-      if (res.data?.data) setSiteConfig(res.data.data);
+      const payload = res.data?.data;
+      if (payload) {
+        const s = { ...(payload.settings || {}) };
+        if (!s.instagram_handle || s.instagram_handle === '@melliyalboutique') {
+          s.instagram_handle = '@melliyaal.boutique';
+        }
+        if (!s.instagram_url || s.instagram_url === 'https://instagram.com/melliyalboutique') {
+          s.instagram_url = 'https://instagram.com/melliyaal.boutique';
+        }
+        if (s.business_name === 'MelliYal Boutique') {
+          s.business_name = 'MelliYaal Boutique';
+        }
+        if (s.business_name_tamil === 'மெல்லியல் Boutique') {
+          s.business_name_tamil = 'மெல்லியாழ்';
+        }
+        setSiteConfig({ ...payload, settings: s });
+      }
     } catch {
       // Keep graceful defaults
     }
