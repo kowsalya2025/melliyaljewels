@@ -185,7 +185,7 @@ final class AuthController
                 'mobile'    => $mobile,
             ],
             'csrf_token' => Security::getCsrfToken(),
-        ], 'Welcome to MelliYal Boutique! Your account has been created.', 201);
+        ], 'Welcome to MelliYaal Boutique! Your account has been created.', 201);
     }
 
     public static function customerLogin(): void

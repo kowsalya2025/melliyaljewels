@@ -78,7 +78,7 @@ export default function AdminReports() {
       <div className="boutique-panel p-4 print-area">
         <div className="d-flex justify-content-between align-items-center mb-3">
           <h5 className="font-serif-luxury fw-bold mb-0">
-            MelliYal Boutique — {REPORT_TYPES.find((r) => r.id === type)?.label}
+            MelliYaal Boutique — {REPORT_TYPES.find((r) => r.id === type)?.label}
           </h5>
           <span className="small text-muted">Generated: {new Date().toLocaleString('en-IN')}</span>
         </div>

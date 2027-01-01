@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import BrandLogo from '../components/BrandLogo';
+import SeoHead from '../components/SeoHead';
 
 export default function AboutPage() {
   const { siteConfig } = useStore();
@@ -9,6 +10,11 @@ export default function AboutPage() {
 
   return (
     <div className="container py-5">
+      <SeoHead
+        title="About Us"
+        description="Discover MelliYaal Boutique (மெல்லியாழ்) — South Indian AD stone, Kemp & antique gold imitation bangles crafted with Tamil heritage from Paramathi Velur, Namakkal."
+        path="/about"
+      />
       <div className="boutique-panel p-4 p-md-5 mx-auto" style={{ maxWidth: '880px' }}>
         <div className="text-center mb-4">
           <BrandLogo height={96} />

@@ -171,7 +171,7 @@ export default function CheckoutPage() {
       .join('\n');
     const waOrderUrl = buildWhatsAppUrl(
       settings.whatsapp_number,
-      `Namaskaram MelliYal Boutique! I placed Order *${confirmedOrder.order_number}*.\n\n*Items:*\n${itemLines}\n\n*Total:* ${formatINR(
+      `Namaskaram MelliYaal Boutique! I placed Order *${confirmedOrder.order_number}*.\n\n*Items:*\n${itemLines}\n\n*Total:* ${formatINR(
         confirmedOrder.total_amount
       )}\n*Mode:* ${formatPaymentMethodLabel(confirmedOrder.payment_method)}\n\n*Delivery Address:*\n${c.full_name} (${c.mobile})\n${c.house_no}, ${c.street}, ${c.city}, ${c.district}, ${c.state} - ${c.pin_code}`
     );
@@ -185,7 +185,7 @@ export default function CheckoutPage() {
           >
             <CheckCircle2 size={38} />
           </div>
-          <span className="section-eyebrow">THANK YOU FOR SHOPPING WITH MELLIYAL BOUTIQUE</span>
+          <span className="section-eyebrow">THANK YOU FOR SHOPPING WITH MELLIYAAL BOUTIQUE</span>
           <h2 className="font-serif-luxury fw-bold mb-2">Your Order is Confirmed!</h2>
           <p className="text-muted small mb-4">
             Send your order confirmation on WhatsApp so our boutique team can verify availability, share live photos, and confirm dispatch.
@@ -583,7 +583,7 @@ export default function CheckoutPage() {
               </button>
 
               <div className="text-center small text-muted mt-3 d-flex align-items-center justify-content-center gap-1">
-                <ShieldCheck size={15} /> Encrypted Checkout • Authentic MelliYal Boutique
+                <ShieldCheck size={15} /> Encrypted Checkout • Authentic MelliYaal Boutique
               </div>
             </div>
           </div>

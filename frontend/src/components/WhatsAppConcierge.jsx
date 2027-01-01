@@ -80,7 +80,7 @@ export default function WhatsAppConcierge() {
         <div
           className="wa-concierge-card"
           role="dialog"
-          aria-label="MelliYal WhatsApp Boutique Concierge"
+          aria-label="MelliYaal WhatsApp Boutique Concierge"
         >
           <div className="wa-concierge-head">
             <div className="d-flex align-items-center gap-2 min-w-0">

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Ruler, ShieldCheck, Truck, Wallet } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatWhatsAppDisplay } from '../services/api';
+import SeoHead from '../components/SeoHead';
 
 export default function DeliveryReturnsPage() {
   const { siteConfig } = useStore();
@@ -13,6 +14,11 @@ export default function DeliveryReturnsPage() {
 
   return (
     <div className="container py-4 py-lg-5">
+      <SeoHead
+        title="Delivery, COD & Returns Policy"
+        description="Pan-India delivery rates, 1–2 day dispatch timeline, Cash on Delivery verification, bangle size guide (2.2–2.8), and unboxing-video exchange policy at MelliYaal Boutique."
+        path="/delivery-returns"
+      />
       <div className="boutique-panel p-4 p-md-5 mx-auto" style={{ maxWidth: '880px' }}>
         <div className="text-center mb-4">
           <span className="section-eyebrow">TRANSPARENT BOUTIQUE POLICIES</span>

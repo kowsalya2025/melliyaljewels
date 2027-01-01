@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   ChevronRight,
   Heart,
@@ -18,6 +18,7 @@ import QuickViewModal from '../components/QuickViewModal';
 import CartDrawer from '../components/CartDrawer';
 import BoutiqueOfferPopup from '../components/BoutiqueOfferPopup';
 import WhatsAppConcierge, { WhatsAppGlyph } from '../components/WhatsAppConcierge';
+import SmartSearch from '../components/SmartSearch';
 import { useStore } from '../context/StoreContext';
 import api, { buildWhatsAppUrl, formatINR, formatWhatsAppDisplay } from '../services/api';
 
@@ -46,13 +47,11 @@ export default function StoreLayout() {
   const [basketDragOver, setBasketDragOver] = useState(false);
   const [clickedNavKey, setClickedNavKey] = useState('');
   const [routeKey, setRouteKey] = useState(0);
-  const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [subscribing, setSubscribing] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
@@ -88,13 +87,6 @@ export default function StoreLayout() {
     rawAnnouncement && /MELLIYAL10/i.test(rawAnnouncement) && !/799/.test(rawAnnouncement)
       ? `${rawAnnouncement.replace(/!$/, '')} (on orders above ₹799)!`
       : rawAnnouncement;
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    navigate(q ? `/shop?search=${encodeURIComponent(q)}` : '/shop');
-    setMobileMenuOpen(false);
-  };
 
   const handleNewsletter = async (e) => {
     e.preventDefault();
@@ -205,28 +197,9 @@ export default function StoreLayout() {
 
             {/* Search + Icons */}
             <div className="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
-              <form onSubmit={handleSearch} className="d-none d-md-flex align-items-center position-relative">
-                <input
-                  type="search"
-                  className="form-control form-control-sm pe-4"
-                  placeholder="Search jewels or code..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  style={{
-                    width: '180px',
-                    borderRadius: '999px',
-                    backgroundColor: 'var(--my-ivory)',
-                    borderColor: 'var(--my-border)',
-                  }}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-sm position-absolute end-0 border-0 text-muted"
-                  aria-label="Search"
-                >
-                  <Search size={15} />
-                </button>
-              </form>
+              <div className="d-none d-md-block">
+                <SmartSearch variant="desktop" />
+              </div>
 
               <button
                 type="button"
@@ -273,25 +246,11 @@ export default function StoreLayout() {
           {/* Expandable Mobile Search Strip */}
           {mobileSearchOpen && (
             <div className="d-md-none pt-2 pb-1 anim-fade-up">
-              <form
-                onSubmit={(e) => {
-                  handleSearch(e);
-                  setMobileSearchOpen(false);
-                }}
-                className="d-flex gap-2"
-              >
-                <input
-                  type="search"
-                  autoFocus
-                  className="form-control form-control-sm rounded-pill px-3"
-                  placeholder="Search bangles, studs, chains, BA101..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-                <button className="btn btn-gold btn-sm rounded-pill px-3" type="submit">
-                  Go
-                </button>
-              </form>
+              <SmartSearch
+                variant="mobile"
+                autoFocus
+                onAfterNavigate={() => setMobileSearchOpen(false)}
+              />
             </div>
           )}
         </div>
@@ -365,6 +324,9 @@ export default function StoreLayout() {
               </NavLink>
               <NavLink to="/about" className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>
                 <span>Our Story</span> <ChevronRight size={16} />
+              </NavLink>
+              <NavLink to="/delivery-returns" className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>
+                <span>Delivery & Returns</span> <ChevronRight size={16} />
               </NavLink>
               <NavLink to="/contact" className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>
                 <span>Contact & Support</span> <ChevronRight size={16} />

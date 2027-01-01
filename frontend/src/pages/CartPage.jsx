@@ -229,7 +229,7 @@ export default function CartPage() {
             <a
               href={buildWhatsAppUrl(
                 siteConfig?.settings?.whatsapp_number,
-                `Namaskaram MelliYal Boutique! I'd like to enquire / order these items from my bag:\n${cart.items
+                `Namaskaram MelliYaal Boutique! I'd like to enquire / order these items from my bag:\n${cart.items
                   .map(
                     (it) =>
                       `• ${it.name} (${it.product_code}${it.variant_label ? `, ${it.variant_label}` : ''}) x ${it.quantity} = ${formatINR(it.line_total)}`

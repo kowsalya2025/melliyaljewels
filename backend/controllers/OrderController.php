@@ -233,7 +233,7 @@ final class OrderController
                 $upiRef !== '' ? $upiRef : null,
                 $payMethod === 'WHATSAPP'
                     ? 'WhatsApp Order & Enquiry'
-                    : ($payMethod === 'COD' ? 'Cash On Delivery' : 'MelliYal UPI Gateway'),
+                    : ($payMethod === 'COD' ? 'Cash On Delivery' : 'MelliYaal UPI Gateway'),
                 $totalAmount,
                 $paymentStatus === 'Paid' ? 'Success' : 'Pending',
                 $paymentStatus === 'Paid' ? date('Y-m-d H:i:s') : null,

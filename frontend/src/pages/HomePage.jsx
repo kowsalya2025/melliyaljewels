@@ -14,6 +14,7 @@ import api, { formatINR, resolveMediaUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
 import Reveal from '../components/Reveal';
+import SeoHead from '../components/SeoHead';
 import heroFallbackImg from '../assets/hero-fallback.png';
 import promoFallbackImg from '../assets/promo-fallback.png';
 
@@ -103,8 +104,45 @@ export default function HomePage() {
     showToast(`Coupon code ${code} copied!`);
   };
 
+  const homeFaqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What bangle sizes are available at MelliYaal Boutique?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'MelliYaal Boutique offers Indian bangle sizes 2.2 (54 mm), 2.4 (57 mm), 2.6 (60 mm), and 2.8 (64 mm) depending on stock.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How much is shipping and how fast is delivery?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `Shipping is ₹${settings.shipping_fee || '60'} Pan-India and FREE above ₹${settings.free_shipping_threshold || '999'}. Orders dispatch from Paramathi Velur, Namakkal in 1–2 working days.`,
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can I order via WhatsApp or Cash on Delivery (COD)?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes, you can order directly on WhatsApp (GPay / PhonePe / UPI) or select Cash on Delivery at checkout without mandatory login.',
+        },
+      },
+    ],
+  };
+
   return (
     <div>
+      <SeoHead
+        title="South Indian AD Stone, Kemp & Antique Bangles Online"
+        description="Shop AD stone bangles, Kemp Lakshmi temple bangles & dual-tone bridal bangles (sizes 2.2 to 2.8) from MelliYaal Boutique (மெல்லியாழ்), Paramathi Velur, Namakkal. Order via WhatsApp or COD."
+        path="/"
+        jsonLd={homeFaqSchema}
+      />
       {/* 7. Large Hero Banner */}
       <section className="hero-section py-3 py-lg-5">
         <div className="container">
@@ -447,7 +485,7 @@ export default function HomePage() {
       <section className="py-5">
         <div className="container">
           <Reveal className="text-center mb-4">
-            <span className="section-eyebrow">THE MELLIYAL PROMISE</span>
+            <span className="section-eyebrow">THE MELLIYAAL PROMISE</span>
             <h2 className="section-title">Why Shop With Us</h2>
             <div className="gold-divider" />
           </Reveal>
@@ -524,7 +562,7 @@ export default function HomePage() {
                       <span className="story-flip-face">
                         <img
                           src={heroBanner.image_url ? resolveMediaUrl(heroBanner.image_url) : heroFallbackImg}
-                          alt="MelliYal Heritage Craft"
+                          alt="MelliYaal Heritage Craft"
                           onError={(e) => {
                             if (e.currentTarget.src !== heroFallbackImg) e.currentTarget.src = heroFallbackImg;
                           }}
@@ -672,6 +710,44 @@ export default function HomePage() {
               <Instagram size={17} /> Follow {settings.instagram_handle || '@melliyaal.boutique'}
             </a>
           )}
+        </div>
+      </section>
+
+      {/* 17. SEO Bangle Guide & Quick Answers */}
+      <section className="py-5 bg-white border-top">
+        <div className="container">
+          <Reveal className="text-center mb-4">
+            <span className="section-eyebrow">BOUTIQUE GUIDE • மெல்லியாழ்</span>
+            <h2 className="section-title">South Indian Bangles & Ordering FAQ</h2>
+            <div className="gold-divider" />
+          </Reveal>
+          <div className="row g-3">
+            {[
+              {
+                q: 'Which bangle sizes does MelliYaal Boutique stock?',
+                a: 'We stock standard Indian sizes 2.2 (54 mm inner diameter), 2.4 (57 mm), 2.6 (60 mm), and 2.8 (64 mm) across AD stone, Kemp, and matte gold finishes.',
+              },
+              {
+                q: 'Where do you dispatch from & what is the delivery time?',
+                a: `We pack and dispatch from Paramathi Velur, Namakkal within 1–2 working days. Delivery takes 3–5 days in Tamil Nadu and 5–7 days across India (₹${settings.shipping_fee || '60'}, FREE above ₹${settings.free_shipping_threshold || '999'}).`,
+              },
+              {
+                q: 'Can I place an order on WhatsApp or choose COD?',
+                a: 'Yes — checkout works without login. You can confirm via WhatsApp (UPI / GPay / PhonePe) or choose Cash on Delivery (verified on call/WhatsApp before packing).',
+              },
+              {
+                q: 'How can I search by design code or request live photos?',
+                a: 'Use the top search bar or Shop quick-search box to type any code (like BA101) or style (Kemp, AD Stone, Dual Tone), or tap WhatsApp Enquiry for live videos.',
+              },
+            ].map((item, idx) => (
+              <div key={idx} className="col-md-6">
+                <div className="boutique-panel p-3 p-md-4 h-100">
+                  <h3 className="h6 font-serif-luxury fw-bold mb-2">{item.q}</h3>
+                  <p className="small text-muted mb-0">{item.a}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </div>

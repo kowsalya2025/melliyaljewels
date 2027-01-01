@@ -26,7 +26,7 @@ export default function CartDrawer() {
 
   const waUrl = buildWhatsAppUrl(
     settings.whatsapp_number,
-    `Namaskaram MelliYal Boutique! I'd like to order from my bag:\n${(cart.items || [])
+    `Namaskaram MelliYaal Boutique! I'd like to order from my bag:\n${(cart.items || [])
       .map(
         (it) =>
           `• ${it.name} (${it.product_code}${it.variant_label ? `, ${it.variant_label}` : ''}) x ${it.quantity} = ${formatINR(it.line_total)}`

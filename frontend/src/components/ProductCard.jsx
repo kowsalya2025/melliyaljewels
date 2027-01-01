@@ -53,7 +53,7 @@ export default function ProductCard({ product }) {
             <img src={imgUrl} alt={product.name} loading="lazy" />
           ) : (
             <div className="w-100 h-100 d-flex align-items-center justify-content-center text-muted small">
-              MelliYal Jewel
+              MelliYaal Jewel
             </div>
           )}
           {altImage && altImage !== imgUrl && (

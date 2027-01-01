@@ -14,6 +14,7 @@ import api, { buildWhatsAppUrl, formatINR, resolveMediaUrl } from '../services/a
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
 import { WhatsAppGlyph } from '../components/WhatsAppConcierge';
+import SeoHead from '../components/SeoHead';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
@@ -114,6 +115,35 @@ export default function ProductDetailPage() {
 
   return (
     <div className="container py-4 py-lg-5">
+      <SeoHead
+        title={`${product.name} (${product.product_code})`}
+        description={
+          product.description ||
+          `Buy ${product.name} (${product.product_code}) at ${formatINR(finalPrice)} from MelliYaal Boutique (மெல்லியாழ்). WhatsApp & COD available across India.`
+        }
+        keywords={`${product.name}, ${product.product_code}, ${product.category_name}, MelliYaal Boutique bangles, மெல்லியாழ்`}
+        path={`/product/${product.slug || product.id}`}
+        image={activeImage ? resolveMediaUrl(activeImage) : undefined}
+        type="product"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: product.name,
+          sku: product.product_code,
+          image: activeImage ? [resolveMediaUrl(activeImage)] : undefined,
+          description: product.description || product.name,
+          brand: { '@type': 'Brand', name: 'MelliYaal Boutique' },
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'INR',
+            price: String(finalPrice),
+            availability:
+              availableStock > 0
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/OutOfStock',
+          },
+        }}
+      />
       {/* Breadcrumb */}
       <nav aria-label="breadcrumb" className="mb-3 small">
         <ol className="breadcrumb">

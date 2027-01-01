@@ -31,7 +31,7 @@ export default function AdminLoginPage() {
       });
       if (res.data?.data?.csrf_token) setCsrfToken(res.data.data.csrf_token);
       setAdmin(res.data?.data?.admin);
-      showToast('Welcome to MelliYal Admin Console');
+      showToast('Welcome to MelliYaal Admin Console');
       navigate('/admin');
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid admin credentials.');
@@ -96,7 +96,7 @@ export default function AdminLoginPage() {
 
         <div className="text-center mt-4 pt-3 border-top">
           <Link to="/" className="small text-muted text-decoration-none">
-            ← Return to MelliYal Storefront
+            ← Return to MelliYaal Storefront
           </Link>
         </div>
       </div>

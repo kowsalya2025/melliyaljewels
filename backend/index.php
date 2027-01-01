@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * MelliYal Boutique - Central PHP 8+ REST API Router
+ * MelliYaal Boutique - Central PHP 8+ REST API Router
  * Supports both Apache (XAMPP) and PHP built-in server (php -S 127.0.0.1:8000 index.php).
  */
 
@@ -69,7 +69,7 @@ $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 try {
     // Health & Security
     if ($method === 'GET' && ($path === '/' || $path === '/api' || $path === '/api/health')) {
-        Response::success(['status' => 'ok', 'brand' => 'MelliYal Boutique'], 'MelliYal Boutique API is running.');
+        Response::success(['status' => 'ok', 'brand' => 'MelliYaal Boutique'], 'MelliYaal Boutique API is running.');
     }
     if ($method === 'GET' && $path === '/api/csrf-token') {
         AuthController::csrf();

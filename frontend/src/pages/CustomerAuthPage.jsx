@@ -38,7 +38,7 @@ export default function CustomerAuthPage() {
         if (res.data?.data?.csrf_token) setCsrfToken(res.data.data.csrf_token);
         setCustomer(res.data?.data?.customer);
         await Promise.all([refreshCart(), refreshWishlist()]);
-        showToast('Welcome back to MelliYal Boutique!');
+        showToast('Welcome back to MelliYaal Boutique!');
         navigate('/account');
       } else if (mode === 'register') {
         const res = await api.post('/api/auth/register', {
@@ -94,7 +94,7 @@ export default function CustomerAuthPage() {
           <p className="small text-muted mb-0">
             {mode === 'login'
               ? 'Access your orders, wishlist, and saved addresses.'
-              : 'Join MelliYal Boutique for effortless checkout & tracking.'}
+              : 'Join MelliYaal Boutique for effortless checkout & tracking.'}
           </p>
         </div>
 

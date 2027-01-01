@@ -3,6 +3,7 @@ import { Instagram, Mail, MapPin, Phone, Send } from 'lucide-react';
 import api, { buildWhatsAppUrl, formatWhatsAppDisplay } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import { WhatsAppGlyph } from '../components/WhatsAppConcierge';
+import SeoHead from '../components/SeoHead';
 
 export default function ContactPage() {
   const { siteConfig, showToast } = useStore();
@@ -39,6 +40,11 @@ export default function ContactPage() {
 
   return (
     <div className="container py-4 py-lg-5">
+      <SeoHead
+        title="Contact & WhatsApp Support"
+        description="Call or WhatsApp MelliYaal Boutique (மெல்லியாழ்) in Paramathi Velur, Namakkal for bangle size guidance, bridal bulk orders, and dispatch tracking."
+        path="/contact"
+      />
       <div className="text-center mb-5">
         <span className="section-eyebrow">PERSONAL STYLING & SUPPORT</span>
         <h1 className="font-serif-luxury fw-bold mb-2">Contact {settings.business_name || 'MelliYaal Boutique'}</h1>

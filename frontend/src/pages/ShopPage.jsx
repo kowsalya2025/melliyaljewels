@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Filter, RotateCcw, Search } from 'lucide-react';
+import { Filter, RotateCcw, Search, X } from 'lucide-react';
 import api from '../services/api';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
 import Reveal from '../components/Reveal';
+import SeoHead from '../components/SeoHead';
 
 export default function ShopPage() {
   const { categories } = useStore();
@@ -32,6 +33,23 @@ export default function ShopPage() {
   useEffect(() => {
     setSearchInput(search);
   }, [search]);
+
+  // Live debounced search for easy typing without needing to press Enter
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === search) return undefined;
+    const timer = window.setTimeout(() => {
+      const next = new URLSearchParams(searchParams);
+      if (trimmed === '') {
+        next.delete('search');
+      } else {
+        next.set('search', trimmed);
+      }
+      next.delete('page');
+      setSearchParams(next, { replace: true });
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [searchInput, search, searchParams, setSearchParams]);
 
   useEffect(() => {
     let active = true;
@@ -84,9 +102,28 @@ export default function ShopPage() {
     setSearchParams({});
   };
 
+  const activeCatName = category
+    ? categories.find((c) => c.slug === category)?.name || 'Collection'
+    : 'All Bangles & Jewellery';
+
+  const applyQuickBudget = (min, max) => {
+    const next = new URLSearchParams(searchParams);
+    if (min) next.set('min_price', String(min));
+    else next.delete('min_price');
+    if (max) next.set('max_price', String(max));
+    else next.delete('max_price');
+    next.delete('page');
+    setSearchParams(next);
+  };
+
   return (
     <div className="container py-4 py-lg-5">
-      <div className="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
+      <SeoHead
+        title={search ? `Search: ${search}` : activeCatName}
+        description={`Browse ${activeCatName} at MelliYaal Boutique (மெல்லியாழ்). Filter AD stone bangles, Kemp designs & antique finishes by price, stock, and size (2.2–2.8).`}
+        path="/shop"
+      />
+      <div className="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-3">
         <div>
           <span className="section-eyebrow">MELLIYAAL BOUTIQUE CATALOG</span>
           <h1 className="font-serif-luxury fw-bold mb-1">
@@ -112,6 +149,101 @@ export default function ShopPage() {
             <option value="price_asc">Price: Low to High</option>
             <option value="price_desc">Price: High to Low</option>
           </select>
+        </div>
+      </div>
+
+      {/* Always-Visible Instant Search + 1-Tap Quick-Find Chips */}
+      <div className="boutique-panel p-3 mb-3">
+        <div className="row g-2 align-items-center mb-2">
+          <div className="col-md-6">
+            <div className="input-group input-group-sm">
+              <span className="input-group-text bg-white">
+                <Search size={15} />
+              </span>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Type bangle name, code (BA101), Kemp, AD stone, Dual Tone..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+              />
+              {searchInput && (
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setSearchInput('');
+                    updateFilter('search', '');
+                  }}
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="col-md-6 text-md-end small text-muted">
+            Tip: Try searching by product code like <strong>BA101</strong> or finish like <strong>AD Stone</strong>
+          </div>
+        </div>
+
+        <div className="shop-quick-chips">
+          <button
+            type="button"
+            className={`btn btn-sm rounded-pill text-nowrap ${!search && !minPrice && !maxPrice && !inStock && !newArrival && !bestSeller && !category ? 'btn-brown' : 'btn-outline-brown'}`}
+            onClick={resetFilters}
+          >
+            All Designs
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm rounded-pill text-nowrap ${maxPrice === '500' && !minPrice ? 'btn-brown' : 'btn-outline-brown'}`}
+            onClick={() => (maxPrice === '500' && !minPrice ? applyQuickBudget('', '') : applyQuickBudget('', 500))}
+          >
+            Under ₹500
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm rounded-pill text-nowrap ${minPrice === '500' && maxPrice === '1000' ? 'btn-brown' : 'btn-outline-brown'}`}
+            onClick={() => (minPrice === '500' && maxPrice === '1000' ? applyQuickBudget('', '') : applyQuickBudget(500, 1000))}
+          >
+            ₹500 – ₹1000
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm rounded-pill text-nowrap ${inStock ? 'btn-brown' : 'btn-outline-brown'}`}
+            onClick={() => updateFilter('in_stock', !inStock)}
+          >
+            In Stock Only
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm rounded-pill text-nowrap ${newArrival ? 'btn-brown' : 'btn-outline-brown'}`}
+            onClick={() => updateFilter('new_arrival', !newArrival)}
+          >
+            New Arrivals
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm rounded-pill text-nowrap ${bestSeller ? 'btn-brown' : 'btn-outline-brown'}`}
+            onClick={() => updateFilter('best_seller', !bestSeller)}
+          >
+            Best Sellers
+          </button>
+          {['Kemp', 'AD', 'Dual', 'Bridal'].map((kw) => (
+            <button
+              key={kw}
+              type="button"
+              className={`btn btn-sm rounded-pill text-nowrap ${search.toLowerCase() === kw.toLowerCase() ? 'btn-brown' : 'btn-outline-brown'}`}
+              onClick={() => {
+                const nextVal = search.toLowerCase() === kw.toLowerCase() ? '' : kw;
+                setSearchInput(nextVal);
+                updateFilter('search', nextVal);
+              }}
+            >
+              {kw === 'AD' ? 'AD Stone' : kw === 'Dual' ? 'Dual Tone' : kw}
+            </button>
+          ))}
         </div>
       </div>
 

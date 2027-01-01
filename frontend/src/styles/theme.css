@@ -1824,6 +1824,105 @@ body::before {
   }
 }
 
+/* Smart Instant Search & Shop Quick Chips */
+.smart-search-wrap {
+  position: relative;
+}
+
+.smart-search-input {
+  width: 215px;
+  padding-left: 2.1rem;
+  padding-right: 1.9rem;
+  border-radius: 999px;
+  background-color: var(--my-ivory);
+  border-color: var(--my-border);
+  transition: width 0.25s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.smart-search-input:focus {
+  width: 265px;
+  background-color: #FFFFFF;
+  border-color: var(--my-gold);
+  box-shadow: 0 0 0 3px rgba(197, 162, 83, 0.16);
+}
+
+.smart-search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(360px, 92vw);
+  background: rgba(255, 253, 249, 0.99);
+  border: 1px solid rgba(197, 162, 83, 0.45);
+  border-radius: 16px;
+  box-shadow: 0 20px 44px rgba(42, 29, 16, 0.18);
+  z-index: 1070;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+}
+
+.smart-search-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0.55rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  transition: background-color 0.18s ease;
+}
+
+.smart-search-item:hover {
+  background: var(--my-ivory);
+}
+
+.smart-search-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--my-border);
+  flex-shrink: 0;
+}
+
+.smart-search-footer {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--my-border);
+  background: var(--my-beige-soft);
+  color: var(--my-brown);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.6rem 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.shop-quick-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  scrollbar-width: none;
+}
+
+.shop-quick-chips::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .smart-search-input,
+  .smart-search-input:focus {
+    width: 100%;
+  }
+  .smart-search-dropdown {
+    left: 0;
+    right: 0;
+    width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   body::before,
   .ambient-particles,

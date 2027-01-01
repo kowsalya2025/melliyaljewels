@@ -55,7 +55,7 @@ final class ContentController
         $pdo->prepare('INSERT INTO newsletter_subscribers (email, is_active) VALUES (?, 1) ON DUPLICATE KEY UPDATE is_active = 1')
             ->execute([$email]);
 
-        Response::success(null, 'Thank you for joining the MelliYal Boutique circle!');
+        Response::success(null, 'Thank you for joining the MelliYaal Boutique circle!');
     }
 
     public static function submitContact(): void
