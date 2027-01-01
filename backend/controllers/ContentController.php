@@ -200,7 +200,7 @@ final class ContentController
         $data = Validator::getJsonBody();
 
         $name     = Validator::cleanString($data['customer_name'] ?? '', 120);
-        $location = Validator::cleanString($data['location'] ?? 'Chennai, Tamil Nadu', 120);
+        $location = Validator::cleanString($data['location'] ?? 'Namakkal, Tamil Nadu', 120);
         $rating   = max(1, min(5, (int)($data['rating'] ?? 5)));
         $comment  = Validator::cleanString($data['comment'] ?? '', 1000);
 

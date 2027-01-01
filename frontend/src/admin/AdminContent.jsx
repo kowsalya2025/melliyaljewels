@@ -1,7 +1,20 @@
-import React, { useEffect, useState } from 'react';
-import { Plus, Save, Trash2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Plus, Save, ToggleLeft, ToggleRight, Trash2 } from 'lucide-react';
 import api, { compressImageForUpload, resolveMediaUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
+
+const EMPTY_BANNER = {
+  id: null,
+  title: '',
+  subtitle: '',
+  badge_text: '',
+  cta_text: 'Shop Now',
+  cta_link: '/shop',
+  placement: 'hero',
+  sort_order: 1,
+  is_active: true,
+  image_url: '',
+};
 
 export default function AdminContent() {
   const { refreshSiteConfig, showToast } = useStore();
@@ -10,20 +23,12 @@ export default function AdminContent() {
   const [testimonials, setTestimonials] = useState([]);
   const [messages, setMessages] = useState([]);
 
-  const [bannerForm, setBannerForm] = useState({
-    id: null,
-    title: '',
-    subtitle: '',
-    badge_text: '',
-    cta_text: 'Shop Now',
-    cta_link: '/shop',
-    placement: 'hero',
-    sort_order: 1,
-    is_active: true,
-    image_url: '',
-  });
+  const [bannerForm, setBannerForm] = useState(EMPTY_BANNER);
   const [bannerFile, setBannerFile] = useState(null);
-  const [revForm, setRevForm] = useState({ customer_name: '', location: 'Chennai, Tamil Nadu', rating: 5, comment: '' });
+  const [bannerFileKey, setBannerFileKey] = useState(0);
+  const [savingBanner, setSavingBanner] = useState(false);
+  const bannerFormRef = useRef(null);
+  const [revForm, setRevForm] = useState({ customer_name: '', location: 'Namakkal, Tamil Nadu', rating: 5, comment: '' });
 
   const load = async () => {
     try {
@@ -53,59 +58,102 @@ export default function AdminContent() {
     }
   };
 
+  const resetBannerForm = () => {
+    setBannerForm(EMPTY_BANNER);
+    setBannerFile(null);
+    setBannerFileKey((k) => k + 1);
+  };
+
+  const startEditBanner = (b) => {
+    setBannerForm({
+      id: b.id,
+      title: String(b.title || ''),
+      subtitle: String(b.subtitle || ''),
+      badge_text: String(b.badge_text || ''),
+      cta_text: String(b.cta_text || 'Shop Now'),
+      cta_link: String(b.cta_link || '/shop'),
+      placement: String(b.placement || 'hero'),
+      sort_order: Number(b.sort_order ?? 1),
+      is_active: Number(b.is_active) === 1,
+      image_url: String(b.image_url || ''),
+    });
+    setBannerFile(null);
+    setBannerFileKey((k) => k + 1);
+    window.setTimeout(() => {
+      bannerFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  };
+
   const saveBanner = async (e) => {
     e.preventDefault();
+    setSavingBanner(true);
     try {
       const fd = new FormData();
       if (bannerForm.id) fd.append('id', String(bannerForm.id));
-      fd.append('title', bannerForm.title);
-      fd.append('subtitle', bannerForm.subtitle);
-      fd.append('badge_text', bannerForm.badge_text);
-      fd.append('cta_text', bannerForm.cta_text);
-      fd.append('cta_link', bannerForm.cta_link);
-      fd.append('placement', bannerForm.placement);
-      fd.append('sort_order', String(bannerForm.sort_order));
+      fd.append('title', String(bannerForm.title || '').trim());
+      fd.append('subtitle', String(bannerForm.subtitle || '').trim());
+      fd.append('badge_text', String(bannerForm.badge_text || '').trim());
+      fd.append('cta_text', String(bannerForm.cta_text || 'Shop Now').trim());
+      fd.append('cta_link', String(bannerForm.cta_link || '/shop').trim());
+      fd.append('placement', String(bannerForm.placement || 'hero'));
+      fd.append('sort_order', String(bannerForm.sort_order ?? 1));
       fd.append('is_active', bannerForm.is_active ? '1' : '0');
-      if (bannerForm.image_url) fd.append('image_url', bannerForm.image_url);
+      if (bannerForm.image_url) fd.append('image_url', String(bannerForm.image_url));
       if (bannerFile) {
         const preparedBanner = await compressImageForUpload(bannerFile);
         fd.append('image', preparedBanner);
       }
 
-      await api.post('/api/admin/banners', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      setBannerForm({
-        id: null,
-        title: '',
-        subtitle: '',
-        badge_text: '',
-        cta_text: 'Shop Now',
-        cta_link: '/shop',
-        placement: 'hero',
-        sort_order: 1,
-        is_active: true,
-        image_url: '',
-      });
-      setBannerFile(null);
+      const res = await api.post('/api/admin/banners', fd);
+      resetBannerForm();
       await Promise.all([load(), refreshSiteConfig()]);
-      showToast('Banner saved!');
+      showToast(res.data?.message || (bannerForm.id ? 'Banner updated!' : 'Banner added!'));
     } catch (err) {
       showToast(err.response?.data?.message || 'Failed to save banner.', 'danger');
+    } finally {
+      setSavingBanner(false);
+    }
+  };
+
+  const toggleBannerActive = async (b) => {
+    try {
+      const nextActive = Number(b.is_active) === 1 ? 0 : 1;
+      await api.post('/api/admin/banners', {
+        id: b.id,
+        title: String(b.title || ''),
+        subtitle: String(b.subtitle || ''),
+        badge_text: String(b.badge_text || ''),
+        cta_text: String(b.cta_text || 'Shop Now'),
+        cta_link: String(b.cta_link || '/shop'),
+        placement: String(b.placement || 'hero'),
+        sort_order: Number(b.sort_order ?? 1),
+        is_active: nextActive,
+        image_url: String(b.image_url || ''),
+      });
+      await Promise.all([load(), refreshSiteConfig()]);
+      showToast(nextActive ? 'Banner shown on storefront.' : 'Banner hidden from storefront.');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to update banner visibility.', 'danger');
     }
   };
 
   const deleteBanner = async (id) => {
-    await api.delete(`/api/admin/banners/${id}`);
-    await Promise.all([load(), refreshSiteConfig()]);
-    showToast('Banner removed');
+    if (!window.confirm('Delete this homepage banner?')) return;
+    try {
+      await api.delete(`/api/admin/banners/${id}`);
+      if (Number(bannerForm.id) === Number(id)) resetBannerForm();
+      await Promise.all([load(), refreshSiteConfig()]);
+      showToast('Banner removed');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to delete banner.', 'danger');
+    }
   };
 
   const addTestimonial = async (e) => {
     e.preventDefault();
     try {
       await api.post('/api/admin/testimonials', revForm);
-      setRevForm({ customer_name: '', location: 'Chennai, Tamil Nadu', rating: 5, comment: '' });
+      setRevForm({ customer_name: '', location: 'Namakkal, Tamil Nadu', rating: 5, comment: '' });
       await Promise.all([load(), refreshSiteConfig()]);
       showToast('Testimonial added');
     } catch {
@@ -114,9 +162,13 @@ export default function AdminContent() {
   };
 
   const deleteTestimonial = async (id) => {
-    await api.delete(`/api/admin/testimonials/${id}`);
-    await Promise.all([load(), refreshSiteConfig()]);
-    showToast('Testimonial deleted');
+    try {
+      await api.delete(`/api/admin/testimonials/${id}`);
+      await Promise.all([load(), refreshSiteConfig()]);
+      showToast('Testimonial deleted');
+    } catch {
+      showToast('Failed to delete testimonial.', 'danger');
+    }
   };
 
   return (
@@ -183,7 +235,7 @@ export default function AdminContent() {
             />
           </div>
 
-          <div className="col-md-8">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">Business Address</label>
             <input
               className="form-control"
@@ -195,8 +247,18 @@ export default function AdminContent() {
             <label className="form-label fw-semibold">Instagram URL</label>
             <input
               className="form-control"
+              placeholder="https://instagram.com/melliyaal.boutique"
               value={settings.instagram_url || ''}
               onChange={(e) => setSettings({ ...settings, instagram_url: e.target.value })}
+            />
+          </div>
+          <div className="col-md-4">
+            <label className="form-label fw-semibold">Instagram Handle</label>
+            <input
+              className="form-control"
+              placeholder="@melliyaal.boutique"
+              value={settings.instagram_handle || ''}
+              onChange={(e) => setSettings({ ...settings, instagram_handle: e.target.value })}
             />
           </div>
 
@@ -271,106 +333,164 @@ export default function AdminContent() {
       <div className="boutique-panel p-4">
         <h5 className="font-serif-luxury fw-bold mb-3">Homepage Banners</h5>
         <div className="row g-3 mb-4">
-          {banners.map((b) => (
-            <div key={b.id} className="col-md-4">
-              <div className="border rounded-3 overflow-hidden bg-light h-100 d-flex flex-column">
-                <img
-                  src={resolveMediaUrl(b.image_url)}
-                  alt={b.title}
-                  style={{ height: '140px', width: '100%', objectFit: 'cover' }}
-                />
-                <div className="p-3 small flex-grow-1 d-flex flex-column justify-content-between">
-                  <div>
-                    <span className="badge bg-dark mb-1">{b.placement}</span>
-                    <div className="fw-bold">{b.title}</div>
-                    <div className="text-muted">{b.subtitle}</div>
-                  </div>
-                  <div className="d-flex gap-2 mt-2">
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-outline-brown flex-grow-1"
-                      onClick={() =>
-                        setBannerForm({
-                          ...b,
-                          is_active: Number(b.is_active) === 1,
-                        })
-                      }
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-outline-danger"
-                      onClick={() => deleteBanner(b.id)}
-                    >
-                      <Trash2 size={14} />
-                    </button>
+          {banners.map((b) => {
+            const isEditingThis = Number(bannerForm.id) === Number(b.id);
+            const isVisible = Number(b.is_active) === 1;
+            return (
+              <div key={b.id} className="col-md-4">
+                <div
+                  className={`rounded-3 overflow-hidden bg-light h-100 d-flex flex-column ${
+                    isEditingThis ? 'border border-2 border-warning shadow-sm' : 'border'
+                  }`}
+                >
+                  <img
+                    src={resolveMediaUrl(b.image_url)}
+                    alt={b.title}
+                    style={{ height: '140px', width: '100%', objectFit: 'cover', opacity: isVisible ? 1 : 0.55 }}
+                  />
+                  <div className="p-3 small flex-grow-1 d-flex flex-column justify-content-between">
+                    <div>
+                      <div className="d-flex justify-content-between align-items-center mb-1">
+                        <span className="badge bg-dark">{b.placement}</span>
+                        <button
+                          type="button"
+                          className="btn btn-sm border-0 p-0"
+                          onClick={() => toggleBannerActive(b)}
+                          title="Toggle visibility on storefront"
+                        >
+                          {isVisible ? (
+                            <span className="text-success small fw-semibold d-flex align-items-center gap-1">
+                              <ToggleRight size={17} /> Active
+                            </span>
+                          ) : (
+                            <span className="text-muted small fw-semibold d-flex align-items-center gap-1">
+                              <ToggleLeft size={17} /> Hidden
+                            </span>
+                          )}
+                        </button>
+                      </div>
+                      <div className="fw-bold">{b.title}</div>
+                      <div className="text-muted">{b.subtitle}</div>
+                    </div>
+                    <div className="d-flex gap-2 mt-2">
+                      <button
+                        type="button"
+                        className={`btn btn-sm flex-grow-1 ${isEditingThis ? 'btn-gold' : 'btn-outline-brown'}`}
+                        onClick={() => startEditBanner(b)}
+                      >
+                        {isEditingThis ? 'Editing Below...' : 'Edit'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-danger"
+                        onClick={() => deleteBanner(b.id)}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
-        <form onSubmit={saveBanner} className="p-3 rounded bg-light border row g-2 small">
-          <div className="col-12 fw-bold">
-            {bannerForm.id ? 'Edit Banner' : 'Add New Banner'}
+        <form ref={bannerFormRef} onSubmit={saveBanner} className="p-3 p-md-4 rounded bg-light border row g-3 small">
+          <div className="col-12 d-flex justify-content-between align-items-center">
+            <span className="fw-bold fs-6">
+              {bannerForm.id ? `Edit Banner (${bannerForm.placement})` : 'Add New Banner'}
+            </span>
+            {bannerForm.id && (
+              <button type="button" className="btn btn-sm btn-outline-secondary" onClick={resetBannerForm}>
+                Cancel Edit
+              </button>
+            )}
           </div>
-          <div className="col-md-4">
+          <div className="col-md-5">
+            <label className="form-label fw-semibold mb-1">Banner Title *</label>
             <input
               required
               className="form-control form-control-sm"
-              placeholder="Banner Title"
+              placeholder="e.g. Timeless Grace in Every Detail"
               value={bannerForm.title}
               onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })}
             />
           </div>
-          <div className="col-md-4">
+          <div className="col-md-7">
+            <label className="form-label fw-semibold mb-1">Subtitle</label>
             <input
               className="form-control form-control-sm"
-              placeholder="Subtitle"
+              placeholder="Short description shown under the title"
               value={bannerForm.subtitle}
               onChange={(e) => setBannerForm({ ...bannerForm, subtitle: e.target.value })}
             />
           </div>
-          <div className="col-md-2">
+          <div className="col-6 col-md-3">
+            <label className="form-label fw-semibold mb-1">Placement</label>
             <select
               className="form-select form-select-sm"
               value={bannerForm.placement}
               onChange={(e) => setBannerForm({ ...bannerForm, placement: e.target.value })}
             >
-              <option value="hero">Hero</option>
-              <option value="promo">Promo</option>
-              <option value="collection">Collection</option>
+              <option value="hero">Hero (Top Banner)</option>
+              <option value="promo">Promo (Middle Left)</option>
+              <option value="collection">Collection (Featured Band)</option>
             </select>
           </div>
-          <div className="col-md-2">
+          <div className="col-6 col-md-3">
+            <label className="form-label fw-semibold mb-1">Badge Text</label>
             <input
               className="form-control form-control-sm"
-              placeholder="CTA Link (/shop)"
+              placeholder="e.g. NEW FESTIVE EDIT"
+              value={bannerForm.badge_text}
+              onChange={(e) => setBannerForm({ ...bannerForm, badge_text: e.target.value })}
+            />
+          </div>
+          <div className="col-6 col-md-3">
+            <label className="form-label fw-semibold mb-1">Button Text</label>
+            <input
+              className="form-control form-control-sm"
+              placeholder="e.g. Shop Bangles"
+              value={bannerForm.cta_text}
+              onChange={(e) => setBannerForm({ ...bannerForm, cta_text: e.target.value })}
+            />
+          </div>
+          <div className="col-6 col-md-3">
+            <label className="form-label fw-semibold mb-1">Button Link</label>
+            <input
+              className="form-control form-control-sm"
+              placeholder="/shop or /shop?category=bangles"
               value={bannerForm.cta_link}
               onChange={(e) => setBannerForm({ ...bannerForm, cta_link: e.target.value })}
             />
           </div>
           <div className="col-md-5">
+            <label className="form-label fw-semibold mb-1">Replace Banner Image (Optional)</label>
             <input
+              key={bannerFileKey}
               type="file"
               accept="image/jpeg,image/png,image/webp"
               className="form-control form-control-sm"
               onChange={(e) => setBannerFile(e.target.files?.[0] || null)}
             />
           </div>
-          <div className="col-md-4">
-            <input
-              className="form-control form-control-sm"
-              placeholder="Badge Text (e.g. FESTIVE EDIT)"
-              value={bannerForm.badge_text}
-              onChange={(e) => setBannerForm({ ...bannerForm, badge_text: e.target.value })}
-            />
+          <div className="col-md-4 d-flex align-items-end pb-1">
+            <div className="form-check">
+              <input
+                type="checkbox"
+                id="bannerActiveChk"
+                className="form-check-input"
+                checked={bannerForm.is_active}
+                onChange={(e) => setBannerForm({ ...bannerForm, is_active: e.target.checked })}
+              />
+              <label htmlFor="bannerActiveChk" className="form-check-label fw-semibold">
+                Visible on Storefront
+              </label>
+            </div>
           </div>
-          <div className="col-md-3">
-            <button type="submit" className="btn btn-brown btn-sm w-100">
-              {bannerForm.id ? 'Update Banner' : 'Save Banner'}
+          <div className="col-md-3 d-flex align-items-end">
+            <button type="submit" disabled={savingBanner} className="btn btn-brown btn-sm w-100 py-2">
+              {savingBanner ? 'Saving Banner...' : bannerForm.id ? 'Update Banner' : 'Save Banner'}
             </button>
           </div>
         </form>

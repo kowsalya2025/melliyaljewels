@@ -68,14 +68,10 @@ export default function AdminCategories() {
       }
 
       if (form.id) {
-        await api.post(`/api/admin/categories/${form.id}`, fd, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
+        await api.post(`/api/admin/categories/${form.id}`, fd);
         showToast('Category updated');
       } else {
-        await api.post('/api/admin/categories', fd, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
+        await api.post('/api/admin/categories', fd);
         showToast('Category created');
       }
       setModalOpen(false);

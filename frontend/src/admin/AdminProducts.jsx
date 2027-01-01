@@ -188,14 +188,10 @@ export default function AdminProducts() {
       preparedFiles.forEach((f) => fd.append('images[]', f));
 
       if (form.id) {
-        await api.post(`/api/admin/products/${form.id}`, fd, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
+        await api.post(`/api/admin/products/${form.id}`, fd);
         showToast('Product updated successfully!');
       } else {
-        const res = await api.post('/api/admin/products', fd, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
+        const res = await api.post('/api/admin/products', fd);
         showToast(`Product ${res.data?.data?.product_code || ''} added!`);
       }
 
