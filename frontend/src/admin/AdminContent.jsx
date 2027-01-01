@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Plus, Save, ToggleLeft, ToggleRight, Trash2 } from 'lucide-react';
 import api, { compressImageForUpload, resolveMediaUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
@@ -24,10 +24,10 @@ export default function AdminContent() {
   const [messages, setMessages] = useState([]);
 
   const [bannerForm, setBannerForm] = useState(EMPTY_BANNER);
+  const [bannerModalOpen, setBannerModalOpen] = useState(false);
   const [bannerFile, setBannerFile] = useState(null);
   const [bannerFileKey, setBannerFileKey] = useState(0);
   const [savingBanner, setSavingBanner] = useState(false);
-  const bannerFormRef = useRef(null);
   const [revForm, setRevForm] = useState({ customer_name: '', location: 'Namakkal, Tamil Nadu', rating: 5, comment: '' });
 
   const load = async () => {
@@ -59,9 +59,17 @@ export default function AdminContent() {
   };
 
   const resetBannerForm = () => {
+    setBannerModalOpen(false);
     setBannerForm(EMPTY_BANNER);
     setBannerFile(null);
     setBannerFileKey((k) => k + 1);
+  };
+
+  const openCreateBanner = () => {
+    setBannerForm(EMPTY_BANNER);
+    setBannerFile(null);
+    setBannerFileKey((k) => k + 1);
+    setBannerModalOpen(true);
   };
 
   const startEditBanner = (b) => {
@@ -79,9 +87,7 @@ export default function AdminContent() {
     });
     setBannerFile(null);
     setBannerFileKey((k) => k + 1);
-    window.setTimeout(() => {
-      bannerFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 60);
+    setBannerModalOpen(true);
   };
 
   const saveBanner = async (e) => {
@@ -331,10 +337,18 @@ export default function AdminContent() {
 
       {/* Banners Manager */}
       <div className="boutique-panel p-4">
-        <h5 className="font-serif-luxury fw-bold mb-3">Homepage Banners</h5>
-        <div className="row g-3 mb-4">
+        <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+          <div>
+            <h5 className="font-serif-luxury fw-bold mb-0">Homepage Banners</h5>
+            <p className="small text-muted mb-0">Click Edit on any Hero, Promo, or Collection banner to update its text, link, or photo.</p>
+          </div>
+          <button type="button" className="btn btn-gold btn-sm d-flex align-items-center gap-1" onClick={openCreateBanner}>
+            <Plus size={15} /> Add Banner
+          </button>
+        </div>
+        <div className="row g-3">
           {banners.map((b) => {
-            const isEditingThis = Number(bannerForm.id) === Number(b.id);
+            const isEditingThis = bannerModalOpen && Number(bannerForm.id) === Number(b.id);
             const isVisible = Number(b.is_active) === 1;
             return (
               <div key={b.id} className="col-md-4">
@@ -375,10 +389,10 @@ export default function AdminContent() {
                     <div className="d-flex gap-2 mt-2">
                       <button
                         type="button"
-                        className={`btn btn-sm flex-grow-1 ${isEditingThis ? 'btn-gold' : 'btn-outline-brown'}`}
+                        className="btn btn-sm btn-outline-brown flex-grow-1"
                         onClick={() => startEditBanner(b)}
                       >
-                        {isEditingThis ? 'Editing Below...' : 'Edit'}
+                        Edit
                       </button>
                       <button
                         type="button"
@@ -394,107 +408,135 @@ export default function AdminContent() {
             );
           })}
         </div>
+      </div>
 
-        <form ref={bannerFormRef} onSubmit={saveBanner} className="p-3 p-md-4 rounded bg-light border row g-3 small">
-          <div className="col-12 d-flex justify-content-between align-items-center">
-            <span className="fw-bold fs-6">
-              {bannerForm.id ? `Edit Banner (${bannerForm.placement})` : 'Add New Banner'}
-            </span>
-            {bannerForm.id && (
-              <button type="button" className="btn btn-sm btn-outline-secondary" onClick={resetBannerForm}>
-                Cancel Edit
-              </button>
-            )}
-          </div>
-          <div className="col-md-5">
-            <label className="form-label fw-semibold mb-1">Banner Title *</label>
-            <input
-              required
-              className="form-control form-control-sm"
-              placeholder="e.g. Timeless Grace in Every Detail"
-              value={bannerForm.title}
-              onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })}
-            />
-          </div>
-          <div className="col-md-7">
-            <label className="form-label fw-semibold mb-1">Subtitle</label>
-            <input
-              className="form-control form-control-sm"
-              placeholder="Short description shown under the title"
-              value={bannerForm.subtitle}
-              onChange={(e) => setBannerForm({ ...bannerForm, subtitle: e.target.value })}
-            />
-          </div>
-          <div className="col-6 col-md-3">
-            <label className="form-label fw-semibold mb-1">Placement</label>
-            <select
-              className="form-select form-select-sm"
-              value={bannerForm.placement}
-              onChange={(e) => setBannerForm({ ...bannerForm, placement: e.target.value })}
-            >
-              <option value="hero">Hero (Top Banner)</option>
-              <option value="promo">Promo (Middle Left)</option>
-              <option value="collection">Collection (Featured Band)</option>
-            </select>
-          </div>
-          <div className="col-6 col-md-3">
-            <label className="form-label fw-semibold mb-1">Badge Text</label>
-            <input
-              className="form-control form-control-sm"
-              placeholder="e.g. NEW FESTIVE EDIT"
-              value={bannerForm.badge_text}
-              onChange={(e) => setBannerForm({ ...bannerForm, badge_text: e.target.value })}
-            />
-          </div>
-          <div className="col-6 col-md-3">
-            <label className="form-label fw-semibold mb-1">Button Text</label>
-            <input
-              className="form-control form-control-sm"
-              placeholder="e.g. Shop Bangles"
-              value={bannerForm.cta_text}
-              onChange={(e) => setBannerForm({ ...bannerForm, cta_text: e.target.value })}
-            />
-          </div>
-          <div className="col-6 col-md-3">
-            <label className="form-label fw-semibold mb-1">Button Link</label>
-            <input
-              className="form-control form-control-sm"
-              placeholder="/shop or /shop?category=bangles"
-              value={bannerForm.cta_link}
-              onChange={(e) => setBannerForm({ ...bannerForm, cta_link: e.target.value })}
-            />
-          </div>
-          <div className="col-md-5">
-            <label className="form-label fw-semibold mb-1">Replace Banner Image (Optional)</label>
-            <input
-              key={bannerFileKey}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="form-control form-control-sm"
-              onChange={(e) => setBannerFile(e.target.files?.[0] || null)}
-            />
-          </div>
-          <div className="col-md-4 d-flex align-items-end pb-1">
-            <div className="form-check">
-              <input
-                type="checkbox"
-                id="bannerActiveChk"
-                className="form-check-input"
-                checked={bannerForm.is_active}
-                onChange={(e) => setBannerForm({ ...bannerForm, is_active: e.target.checked })}
-              />
-              <label htmlFor="bannerActiveChk" className="form-check-label fw-semibold">
-                Visible on Storefront
-              </label>
+      {/* Add / Edit Banner Popup Modal */}
+      {bannerModalOpen && (
+        <div
+          className="modal d-block"
+          style={{ backgroundColor: 'rgba(0,0,0,0.55)', zIndex: 1080 }}
+          onClick={resetBannerForm}
+        >
+          <div className="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-content">
+              <div className="modal-header" style={{ backgroundColor: 'var(--my-ivory)' }}>
+                <h5 className="modal-title font-serif-luxury fw-bold">
+                  {bannerForm.id ? `Edit ${bannerForm.placement.toUpperCase()} Banner` : 'Add New Homepage Banner'}
+                </h5>
+                <button type="button" className="btn-close" onClick={resetBannerForm} />
+              </div>
+
+              <form onSubmit={saveBanner} className="modal-body d-flex flex-column gap-3 small">
+                {bannerForm.image_url && !bannerFile && (
+                  <div className="rounded-3 overflow-hidden border bg-light" style={{ maxHeight: '160px' }}>
+                    <img
+                      src={resolveMediaUrl(bannerForm.image_url)}
+                      alt={bannerForm.title || 'Banner preview'}
+                      className="w-100"
+                      style={{ height: '160px', objectFit: 'cover' }}
+                    />
+                  </div>
+                )}
+
+                <div className="row g-3">
+                  <div className="col-md-6">
+                    <label className="form-label fw-semibold mb-1">Banner Title *</label>
+                    <input
+                      required
+                      className="form-control"
+                      placeholder="e.g. Bridal Kemp & Pearl Bangles"
+                      value={bannerForm.title}
+                      onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })}
+                    />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label fw-semibold mb-1">Placement</label>
+                    <select
+                      className="form-select"
+                      value={bannerForm.placement}
+                      onChange={(e) => setBannerForm({ ...bannerForm, placement: e.target.value })}
+                    >
+                      <option value="hero">Hero (Top Banner)</option>
+                      <option value="promo">Promo (Middle Card)</option>
+                      <option value="collection">Collection (Featured Band)</option>
+                    </select>
+                  </div>
+                  <div className="col-12">
+                    <label className="form-label fw-semibold mb-1">Subtitle</label>
+                    <textarea
+                      rows={2}
+                      className="form-control"
+                      placeholder="Short description shown under the title"
+                      value={bannerForm.subtitle}
+                      onChange={(e) => setBannerForm({ ...bannerForm, subtitle: e.target.value })}
+                    />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="form-label fw-semibold mb-1">Badge Text</label>
+                    <input
+                      className="form-control"
+                      placeholder="e.g. SPECIAL EDIT"
+                      value={bannerForm.badge_text}
+                      onChange={(e) => setBannerForm({ ...bannerForm, badge_text: e.target.value })}
+                    />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="form-label fw-semibold mb-1">Button Text</label>
+                    <input
+                      className="form-control"
+                      placeholder="e.g. Shop Bangles"
+                      value={bannerForm.cta_text}
+                      onChange={(e) => setBannerForm({ ...bannerForm, cta_text: e.target.value })}
+                    />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="form-label fw-semibold mb-1">Button Link</label>
+                    <input
+                      className="form-control"
+                      placeholder="/shop?category=bangles"
+                      value={bannerForm.cta_link}
+                      onChange={(e) => setBannerForm({ ...bannerForm, cta_link: e.target.value })}
+                    />
+                  </div>
+                  <div className="col-md-8">
+                    <label className="form-label fw-semibold mb-1">Replace Banner Image (Optional)</label>
+                    <input
+                      key={bannerFileKey}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="form-control"
+                      onChange={(e) => setBannerFile(e.target.files?.[0] || null)}
+                    />
+                  </div>
+                  <div className="col-md-4 d-flex align-items-end pb-2">
+                    <div className="form-check">
+                      <input
+                        type="checkbox"
+                        id="bannerActiveChk"
+                        className="form-check-input"
+                        checked={bannerForm.is_active}
+                        onChange={(e) => setBannerForm({ ...bannerForm, is_active: e.target.checked })}
+                      />
+                      <label htmlFor="bannerActiveChk" className="form-check-label fw-semibold">
+                        Visible on Storefront
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="d-flex justify-content-end gap-2 pt-3 border-top">
+                  <button type="button" className="btn btn-light border" onClick={resetBannerForm}>
+                    Cancel
+                  </button>
+                  <button type="submit" disabled={savingBanner} className="btn btn-gold px-4">
+                    {savingBanner ? 'Saving Banner...' : bannerForm.id ? 'Update Banner' : 'Save Banner'}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
-          <div className="col-md-3 d-flex align-items-end">
-            <button type="submit" disabled={savingBanner} className="btn btn-brown btn-sm w-100 py-2">
-              {savingBanner ? 'Saving Banner...' : bannerForm.id ? 'Update Banner' : 'Save Banner'}
-            </button>
-          </div>
-        </form>
-      </div>
+        </div>
+      )}
 
       {/* Testimonials & Contact Messages */}
       <div className="row g-4">
